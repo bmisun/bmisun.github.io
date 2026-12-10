@@ -58,8 +58,9 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
     const h = input.offsetHeight;
 
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    rect.setAttribute("width", w - 2);
-    rect.setAttribute("height", h - 2);
+    // display:none 안의 폼은 offsetWidth가 0이라 음수가 되지 않도록 보정
+    rect.setAttribute("width", Math.max(0, w - 2));
+    rect.setAttribute("height", Math.max(0, h - 2));
     rect.setAttribute("x", 1);
     rect.setAttribute("y", 1);
 
@@ -136,10 +137,10 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
 
   form.addEventListener("submit", (e) => {
     const results = validators.map((v) => v.forceValidate());
-    const okIndex = results.indexOf(false);
+    const failIndex = results.indexOf(false);
 
-    if (okIndex !== -1) {
-      validators[okIndex].input.focus();
+    if (failIndex !== -1) {
+      validators[failIndex].input.focus();
       e.preventDefault();
     }
   });

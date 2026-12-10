@@ -1,4 +1,4 @@
-// 다크모드 토글, GSAP 스크롤 인터랙션, 헤더 높이 보정
+// 진입점: 컴포넌트 초기화, 다크모드 토글, 히어로 인트로, 스크롤 등장, 목차(TOC), 헤더 높이 보정
 import { setupAccordionSingle, setupAccordionMultiple } from "./components/accordion.js";
 import { setupTabs } from "./components/tabs.js";
 import { setupModal } from "./components/modal.js";

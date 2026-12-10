@@ -101,7 +101,7 @@ extraStyles: demo-components.css
   <div class="component-list__grid">
     {% for cs in components %}
     <div class="component-card">
-      {# 홈 미리보기는 실제 데모 마크업 재사용 (스크립트 없음, inert로 상호작용 차단) #}
+      {# 홈 미리보기는 실제 데모 마크업 재사용. 전용 스크립트는 없고 main.js의 전역 setup이 초기화하며, inert로 상호작용만 차단 #}
       <div class="component-card__preview component-demo component-demo--{{ cs.slug }}" inert aria-hidden="true">
         {% include "demos/" + cs.slug + ".njk" %}
       </div>

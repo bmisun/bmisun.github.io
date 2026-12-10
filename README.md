@@ -20,6 +20,8 @@ npm run dev
 
 ```
 portfolio-site/
+├── .github/workflows/
+│   └── deploy.yml            # GitHub Actions 배포 (main 푸시 → 빌드 → GitHub Pages)
 ├── .eleventy.js              # 11ty 설정 (입출력 폴더, 템플릿 엔진, syntax highlight 플러그인)
 ├── package.json
 └── src/
@@ -34,8 +36,7 @@ portfolio-site/
     │   │   ├── base.njk          # 공통 뼈대 (헤더/네비/푸터, 다크모드 FOUC 방지, 메타 태그)
     │   │   ├── components.njk    # 컴포넌트 상세 페이지 템플릿 (레이아웃 체이닝으로 base 상속)
     │   │   └── case-study.njk    # 케이스 스터디 상세 페이지 템플릿 (라이브 데모 없이 본문 위주)
-    │   ├── demos/                 # 각 컴포넌트 데모 마크업(스크립트 제외) — 상세 페이지 + 홈 미리보기 공용
-    │   ├── demo-scripts/          # 각 컴포넌트 데모 스크립트(DOMContentLoaded로 감쌈) — 상세 페이지 전용
+    │   ├── demos/                 # 각 컴포넌트 데모 마크업 — 상세 페이지 + 홈 미리보기 공용 (동작은 main.js가 초기화)
     │   └── partials/
     │       ├── header.njk
     │       ├── nav.njk
@@ -43,9 +44,14 @@ portfolio-site/
     ├── assets/
     │   ├── scss/
     │   │   ├── style.scss              # 전역 스타일 원본 (라이트/다크 디자인 토큰, BEM)
+    │   │   ├── component.scss          # 컴포넌트 스타일 진입점 (components/*를 @use)
+    │   │   ├── _shared.scss            # 컴포넌트 간 공유 placeholder (포커스 링 등)
+    │   │   ├── components/             # 컴포넌트별 스타일 (_btn, _accordion, _tabs, _modal, _dropdown, _slider, _form)
     │   │   └── demo-components.scss    # 컴포넌트 데모 전용 스타일 원본
-    │   ├── css/                # ↑ scss를 컴파일한 결과물(자동 생성, 직접 수정 금지)
-    │   ├── js/main.js         # 다크모드 토글, GSAP 스크롤 인터랙션, 헤더 높이 보정
+    │   ├── css/                # ↑ scss를 컴파일한 결과물 style/component/demo-components.css (자동 생성, 직접 수정 금지)
+    │   ├── js/
+    │   │   ├── main.js         # 컴포넌트 초기화, 히어로 인트로, 스크롤 등장, 목차(TOC), 다크모드 토글, 헤더 높이 보정
+    │   │   └── components/     # 컴포넌트 6개 모듈 (setupAccordion*, setupTabs, setupModal, setupDropdown, setupSlider, setupFormValidation)
     │   └── images/            # 파비콘 등 (스크린샷은 추후 추가 예정)
     ├── components/          # 컴포넌트 원고 (마크다운, components.njk 레이아웃 사용)
     │   │                       # 디렉터리 데이터 파일(components.11tydata.js)로 URL을

@@ -119,7 +119,7 @@ export function setupDropdown() {
     } else {
       const selected = items.find((item) => item.getAttribute("aria-selected") === "true");
       if (selected) {
-        current.querySelector(".dropdown__label").innerText = selected.innerText;
+        el.querySelector(".dropdown__label").innerText = selected.innerText;
       }
     }
 

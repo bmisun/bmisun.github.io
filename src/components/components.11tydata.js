@@ -1,5 +1,5 @@
-// 폴더명은 component 그대로 두고 출력 URL만 /components/<slug>/로 변경
-// (폴더를 옮기면 얽힌 파일이 많아 이름만 바꾸는 이득 대비 리스크가 큼)
+// 출력 URL을 /components/<slug>/로 명시 (폴더 구조가 바뀌어도 공개 URL이 유지되도록)
+// 현재는 폴더명이 이미 components라 11ty 기본 출력과 같음
 module.exports = {
   permalink: (data) => `/components/${data.page.fileSlug}/index.html`,
 };

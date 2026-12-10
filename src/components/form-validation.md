@@ -27,7 +27,7 @@ layout: layouts/components.njk
 
 ### 필드별 재사용 구조
 
-필드마다 독립된 `isValid`/`hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 `forceValidate` 함수를 반환하는 클로저 패턴으로 설계했다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
+필드마다 독립된 `isValid`/`hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 `forceValidate`와 `input`을 담은 객체(`{ forceValidate, input }`)를 반환하는 클로저 패턴으로 설계했다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
 
 ### HTML5 내장 검증과 커스텀 규칙의 경계
 
@@ -35,7 +35,7 @@ layout: layouts/components.njk
 
 ### 필드 자동 수집
 
-필드마다 `setupFieldValidation(...)`을 손으로 호출하는 대신, `form.querySelectorAll('input, textarea')` + `forEach`로 자동 수집하고, `customRules[field.id]`로 필드별 예외 규칙만 등록하는 구조로 설계했다. 필드가 늘어나도 마크업에 `aria-describedby`로 연결된 에러 span만 추가하면 되는 구조다.
+필드마다 `setupFieldValidation(...)`을 손으로 호출하는 대신, `form.querySelectorAll('input, textarea')` + `forEach`로 자동 수집하고, `fieldRules[field.id]`로 필드별 예외 규칙만 등록하는 구조로 설계했다. 필드가 늘어나도 마크업에 `aria-describedby`로 연결된 에러 span만 추가하면 되는 구조다.
 
 ### 크로스필드 검증
 
@@ -51,9 +51,15 @@ const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value ===
 
 이 폼은 컴포넌트 상세 페이지의 넓은 라이브 데모 박스, 홈의 단독 데모, 그리고 폼 모달(`.modal__body`, 상대적으로 좁음)까지 서로 다른 폭의 컨테이너 안에 그대로 재사용된다. 처음엔 `.form`에 폭 규칙이 전혀 없어 넓은 박스에서는 지나치게 늘어나 보였고, 좁은 모달에서는 반대로 비밀번호 확인처럼 인풋이 한 줄에 2개 있는 필드가 화면 밖으로 튀어나갔다. 튀어나가는 원인은 `.form__input-wrap`이 `display: flex`인 부모 안의 flex item인데 안의 `input`에 `width`가 지정된 적이 없어 브라우저 기본폭을 그대로 가졌기 때문이다 — flex item은 `flex-shrink`를 줘도 기본값 `min-width: auto` 때문에 자기 콘텐츠의 고유폭보다 안 줄어드는 스펙이라, `flex-shrink`만 줘서는 해결되지 않았다. `.form__input-wrap`과 `input`/`textarea` 양쪽에 `min-width: 0`을 명시하고, `.form` 자체에는 고정 `width` 대신 `width: 100%; max-width: 460px;`를 줘서 해결했다. 고정폭을 쓰면 모달처럼 더 좁은 부모 안에서 오히려 넘칠 수 있는데, `max-width` + `width: 100%`는 넓은 곳에선 460px로 캡되고 좁은 곳에선 그 폭에 자연히 맞춰 줄어든다. 하나의 컴포넌트가 여러 컨텍스트에서 재사용될수록, 스스로 최대 폭을 갖고 부모에 맞춰 줄어들 수 있게 만드는 편이 안전하다는 걸 확인한 경험이다.
 
+### SVG 테두리 애니메이션과 크기 동기화
+
+검증 결과는 에러 메시지뿐 아니라 인풋 테두리로도 보여준다. `wrapWithBorderSVG`가 각 필드를 `.form__input-wrap`으로 감싸고 그 안에 `aria-hidden` SVG `rect`를 얹어, 에러/성공 색(`aria-invalid` 값에 따라 `stroke`가 바뀜)으로 테두리가 그려지게 했다. 메시지가 처음 나타날 때만 `stroke-dashoffset`을 둘레 길이에서 0으로 줄이는 GSAP 애니메이션으로 테두리를 그려 넣는다.
+
+둘레 길이(`getTotalLength()`)는 인풋 크기가 바뀌면 달라진다. 그래서 크기 계산과 SVG 반영을 `syncBorderSize`로 분리하고, 길이를 `perimeterRef`라는 객체(`{ value }`)에 담아 넘겼다. 숫자를 직접 넘기면 리사이즈 때 갱신한 값이 이미 만들어진 클로저에 반영되지 않기 때문이다. 모달처럼 `display: none` 조상 안의 폼은 셋업 시점에 크기가 0이므로, `ResizeObserver`로 폼이 실제 크기를 갖는 순간 테두리를 한 번 다시 맞추고 관찰을 끝낸다.
+
 ### 제출 시 전체 검증
 
-제출 시 전체 필드를 재검증해 첫 에러 필드로 포커스를 이동한다. 배열 인덱스 조회 결과가 `0`(첫 필드 실패)이거나 `-1`(모두 통과)일 수 있다는 점을 고려해, `if(okIndex)`처럼 값 자체의 참/거짓을 판단하지 않고 `okIndex !== -1`로 명시적으로 비교했다. `0`은 falsy, `-1`은 truthy라 값 자체로 판단하면 뜻이 반대로 뒤집히기 때문이다.
+제출 시 전체 필드를 재검증해 첫 에러 필드로 포커스를 이동한다. 배열 인덱스 조회 결과가 `0`(첫 필드 실패)이거나 `-1`(모두 통과)일 수 있다는 점을 고려해, `if(failIndex)`처럼 값 자체의 참/거짓을 판단하지 않고 `failIndex !== -1`로 명시적으로 비교했다. `0`은 falsy, `-1`은 truthy라 값 자체로 판단하면 뜻이 반대로 뒤집히기 때문이다.
 
 문법 오류 없이도 의도와 다르게 동작하는 코드(속성 비교, 정규식 반환값, falsy/truthy 판단, flex item의 최소 폭)는 눈에 잘 띄지 않는다. 검증 로직과 레이아웃 양쪽에 값과 크기를 명시적으로 다루는 습관을 일관되게 적용한 것도 그래서다.
 
@@ -62,5 +68,6 @@ const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value ===
 - HTML5 위임 + 커스텀 규칙 테이블 하이브리드 구조로, 필드 개수에 무관하게 확장 가능한 검증 시스템 완성
 - blur 시 첫 검증, touched 이후 실시간 재검증까지 자연스러운 타이밍 설계
 - 크로스필드 검증(비밀번호 확인) 반영
+- 인풋 테두리를 SVG로 그려 검증 상태를 시각화하고, 모달 안에서도 크기를 맞추는 구조
 - 제출 시 전체 필드 강제 검증 + 정확한 falsy 판단으로 첫 에러 필드 포커스 이동
 - `max-width` + `min-width: 0` 조합으로 넓은 데모 박스부터 좁은 모달까지 서로 다른 컨테이너에서 모두 안전하게 재사용

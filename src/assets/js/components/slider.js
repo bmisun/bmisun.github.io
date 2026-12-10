@@ -107,17 +107,6 @@ export function setupSlider(selector = ".slider") {
       return Math.min(Math.max(v, 0), maxOffset);
     }
 
-    function indexAtOffset(offset) {
-      let idx = 0;
-      let acc = 0;
-      for (let i = 0; i < realCount; i++) {
-        if (acc > offset + 0.5) break;
-        idx = i;
-        acc += slideWidths[i];
-      }
-      return idx;
-    }
-
     function pagedMove(dir) {
       if (isAnimating) return;
       const next = clampOffset(currentOffset + dir * containerWidth);
@@ -127,7 +116,6 @@ export function setupSlider(selector = ".slider") {
       }
       pingDir = dir;
       currentOffset = next;
-      updateDots(indexAtOffset(currentOffset));
       applyOffset(currentOffset);
       updateEdgeButtons();
     }
@@ -180,17 +168,6 @@ export function setupSlider(selector = ".slider") {
 
     function moveSlide(idx) {
       if (isAnimating) return;
-
-      if (loopType === "pingpong") {
-        const targetOffset = clampOffset(getOffset(idx));
-        if (targetOffset === currentOffset) return;
-        pingDir = targetOffset > currentOffset ? 1 : -1;
-        currentOffset = targetOffset;
-        updateDots(indexAtOffset(currentOffset));
-        applyOffset(currentOffset);
-        updateEdgeButtons();
-        return;
-      }
 
       if (idx === currentIndex) return;
       currentIndex = idx;
@@ -256,7 +233,7 @@ export function setupSlider(selector = ".slider") {
 
     function updateControl() {
       slideControl.setAttribute("aria-label", isAuto ? "일시정지" : "재생");
-      slideControl.setAttribute("data-state", isAuto ? "paused" : "playing");
+      slideControl.setAttribute("data-state", isAuto ? "playing" : "paused");
     }
 
     if (loopType === "pingpong") {

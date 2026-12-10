@@ -7,13 +7,13 @@ layout: layouts/components.njk
 
 ## 의도
 
-네이티브 `<select>`의 스타일링 제약을 벗어나기 위한 커스텀 드롭다운 제작, WAI-ARIA "Collapsible Dropdown Listbox" 패턴 적용.
+네이티브 `<select>`의 스타일링 제약을 벗어나기 위한 커스텀 드롭다운 제작, 당시 WAI-ARIA 예제였던 "Collapsible Dropdown Listbox"의 구조(`aria-haspopup="listbox"` 버튼 + `listbox`/`option`)를 참고했다. 이 예제는 현재 APG에서 deprecated이고 select-only combobox가 대안으로 안내되며, 포커스도 `aria-activedescendant` 대신 옵션에 직접 `focus()`를 주는 방식으로 달리 구현했다.
 
 ### 구현 과제
 
 1. `aria-haspopup`/`role="listbox"`/`"option"` 등 정확한 ARIA 구조
 2. 클릭으로 열고 닫기, 바깥 클릭 시 자동 닫힘
-3. 방향키로 옵션 순환 이동(roving tabindex)
+3. 방향키로 옵션 순환 이동(roving 포커스)
 4. Enter/Space로 확정, ESC로 취소(열기 전 선택 상태로 복원)
 5. 트리거 라벨에 선택값 반영
 
@@ -31,9 +31,9 @@ const state = trigger.getAttribute('aria-expanded'); // trigger로만 참조
 
 같은 원칙을 함수 경계에도 적용했다. `dropdownClose(trigger)`처럼 매개변수를 받는 함수는 함수 바깥의 전역 변수 대신 매개변수(및 그로부터 파생된 값 — `trigger`의 `aria-controls`로 다시 찾은 리스트, `getList(trigger)`)만 참조하도록 해서, 호출 순서가 바뀌어도 깨지지 않는 독립적인 함수로 만들었다.
 
-### roving tabindex와 초기 포커스
+### roving 포커스와 초기 포커스
 
-roving tabindex의 첫 포커스는 `focusables[0]`이 아니라, 열릴 때 "이전에 선택된 옵션 또는 첫 옵션"을 찾아 지정하도록 설계했다 — 모달과 같은 이유로, DOM 순서상 우연히 정해지는 대상이 아니라 의미 있는 시작점이어야 하기 때문이다. 방향키 순환 이동은 나머지 연산에 `+ items.length`를 더해 음수 인덱스를 방지했고, Shift+화살표처럼 조합 키가 섞이는 경우까지 `e.shiftKey`로 구분해 처리했다.
+옵션은 모두 `tabindex="-1"`로 두고 `focus()`로 포커스를 옮기는 roving 포커스 방식이다. 첫 포커스는 `focusables[0]`이 아니라, 열릴 때 "이전에 선택된 옵션 또는 첫 옵션"을 찾아 지정하도록 설계했다 — 모달과 같은 이유로, DOM 순서상 우연히 정해지는 대상이 아니라 의미 있는 시작점이어야 하기 때문이다. 방향키 순환 이동은 나머지 연산에 `+ items.length`를 더해 음수 인덱스를 방지했다. ↑/←는 이전, ↓/→는 다음 옵션으로 같은 동작을 한다.
 
 ### 확정과 취소를 분리한 상태 구조
 
@@ -47,7 +47,7 @@ Enter/Space(확정)와 ESC(취소)는 서로 다른 동작이므로 명확히 �
 
 ## 결과
 
-- WAI-ARIA 리스트박스 패턴에 맞는 접근성 구조 완성
+- `aria-haspopup`/`aria-expanded`/`role="listbox"`·`"option"`/`aria-selected` 기반의 접근성 구조
 - 키보드만으로 완전 조작 가능(방향키 순환, Enter/Space 확정, ESC 취소)
 - "확정 vs 취소"를 하나의 `commit` 플래그로 모든 닫힘 경로에서 일관되게 처리
 - `getList`/`getListItems` 분리, 중복 로직 통합으로 유지보수성 확보

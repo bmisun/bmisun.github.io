@@ -7,12 +7,11 @@ export function setupModal() {
   let focusList = [];
 
   document.addEventListener("click", (e) => {
-    const el = e.target;
     const openBtn = e.target.closest("[data-modal-target]");
     const closeBtn = e.target.closest("[data-modal-close]");
 
     if (openBtn) {
-      openModal(el);
+      openModal(openBtn);
     }
     if (closeBtn) {
       closeModal();
