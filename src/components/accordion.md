@@ -1,7 +1,6 @@
 ---
 title: 아코디언
-summary: 버튼 + ARIA, grid-template-rows 트랜지션, single/multiple 오픈 모드, 이벤트 위임/Map 캐싱 최적화
-tags: [접근성, 성능 최적화]
+summary: 버튼 + ARIA, grid-template-rows 트랜지션, single/multiple 오픈 모드, 이벤트 위임/Map 캐싱
 layout: layouts/components.njk
 ---
 

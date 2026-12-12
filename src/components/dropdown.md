@@ -1,7 +1,7 @@
 ---
 title: 드롭다운
 summary: aria-haspopup/listbox, roving 포커스, 방향키 순환, 커밋/취소 구조
-tags: [접근성, GSAP]
+tags: [GSAP]
 layout: layouts/components.njk
 ---
 

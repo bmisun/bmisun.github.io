@@ -1,7 +1,7 @@
 ---
 title: 폼 검증
 summary: HTML5 내장 검증 + 커스텀 규칙 하이브리드, 필드 자동 수집, 크로스필드 검증
-tags: [폼, 접근성]
+tags: [폼]
 layout: layouts/components.njk
 ---
 

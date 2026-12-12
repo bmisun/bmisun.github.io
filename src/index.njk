@@ -49,7 +49,24 @@ extraStyles: demo-components.css
         </h4>
         <div class="accordion__panel" id="freelance-panel-{{ loop.index }}" role="region" aria-labelledby="freelance-trigger-{{ loop.index }}">
           <div class="accordion__panel-inner">
+            {% if item.details %}
+            <dl class="accordion__detail">
+              {% for detail in item.details %}
+              <div class="accordion__detail-row">
+                <dt class="accordion__detail-term">{{ detail.term }}</dt>
+                <dd class="accordion__detail-desc">
+                  <ul class="accordion__detail-list">
+                    {% for text in detail.items %}
+                    <li class="accordion__detail-item">{{ text }}</li>
+                    {% endfor %}
+                  </ul>
+                </dd>
+              </div>
+              {% endfor %}
+            </dl>
+            {% else %}
             <p class="accordion__desc">{{ item.desc }}</p>
+            {% endif %}
             {% if item.quote %}
             <blockquote class="accordion__quote">
               <p>&ldquo;{{ item.quote.text }}&rdquo;</p>

@@ -1,7 +1,7 @@
 ---
 title: 탭
 summary: role=tablist 등 ARIA, 키보드 화살표 순환, 슬라이딩 인디케이터
-tags: [접근성, GSAP]
+tags: [GSAP]
 layout: layouts/components.njk
 ---
 

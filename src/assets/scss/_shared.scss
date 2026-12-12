@@ -5,3 +5,11 @@
 %focus-ring {
   outline: 2px solid var(--color-accent);
 }
+
+// 공통 박스 모양(테두리 + 모서리 + 배경). 마크업에는 .box, 컴포넌트 내부 요소는 @extend
+// 박스 디자인이 바뀔 때 같이 바뀌어야 하는 요소만 extend
+%box {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}

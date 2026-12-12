@@ -1,7 +1,7 @@
 ---
 title: 슬라이더 / 캐러셀
 summary: 좌측정렬 무한루프/페이지 단위 핑퐁/중앙정렬 무한루프 3가지 타입, 클론 기반 무한 루프, 자동재생+hover 일시정지, 키보드 지원
-tags: [성능 최적화, GSAP]
+tags: [GSAP]
 layout: layouts/components.njk
 ---
 

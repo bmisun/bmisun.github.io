@@ -13,9 +13,7 @@
   }
 
   &__item {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    @extend %box;
     overflow: hidden;
   }
 
@@ -96,9 +94,59 @@
     line-height: 1.5;
   }
 
+  // 항목(개선/구현 등)으로 나눠 보여주는 설명. 좌우 여백과 글자 톤은 __desc와 동일
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-6);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    // 좁은 화면: 라벨을 목록 위로. 묶음이 구분되도록 행 사이를 넓힘
+    @media (max-width: 640px) {
+      gap: var(--space-4);
+    }
+
+    &-row {
+      display: grid;
+      grid-template-columns: 5em 1fr;
+      gap: var(--space-3);
+
+      @media (max-width: 640px) {
+        grid-template-columns: 1fr;
+        gap: var(--space-1);
+      }
+    }
+
+    &-term {
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    &-desc {
+      margin: 0;
+    }
+
+    &-list {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    &-item {
+      margin-bottom: var(--space-1);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
   // 제3자 후기(인용)와 직접 작성한 소개를 시각적으로 구분
   &__quote {
-    margin: var(--space-3) var(--space-6) 0;
+    margin: var(--space-6) var(--space-6) 0;
     padding-left: var(--space-4);
     border-left: 2px solid var(--color-accent);
 

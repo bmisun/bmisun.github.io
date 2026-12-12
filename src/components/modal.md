@@ -1,7 +1,7 @@
 ---
 title: 모달
 summary: 포커스 트랩, ESC/배경 클릭 닫기, 트리거로 포커스 복귀, z-index 스택 컨텍스트 관리
-tags: [접근성, GSAP]
+tags: [GSAP]
 layout: layouts/components.njk
 ---
 
