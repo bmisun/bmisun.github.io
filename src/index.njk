@@ -7,16 +7,33 @@ extraStyles: demo-components.css
 <section class="hero">
   <div class="hero__glow" aria-hidden="true"></div>
   <div class="hero__content">
-    <h1 class="hero__title" data-hero-title>다양한 현장 경험과 깊은 판단으로 화면을 만듭니다</h1>
-    <p class="hero__subtitle" data-hero-subtitle>8년 넘게 다양한 서비스를 거치며 성능을 고려한 구현, 웹 접근성 검증, 확장 가능한 구조 설계까지 실무에서 다져온 판단력을 갖고 있습니다. 디자인 감각을 바탕으로 화면의 의도를 코드로 옮기고, 낯선 문제를 진단해 풀어가는 과정에 강점이 있습니다.</p>
+    <h1 class="hero__title" data-hero-title>UI와 디자인 의도를 이해하고, 구조와 코드로 완성합니다.</h1>
+    <p class="hero__subtitle" data-hero-subtitle>
+    유지보수와 확장성을 고려한 구조적인 구현을 지향하며, 디자인의 완성도와 실제 웹 환경에서의 효율을 함께 고민합니다.
+    </p>
+    <ul class="tag-list">
+      <li class="tag-list__item">Responsive Web</li>
+      <li class="tag-list__item">CSS Architecture</li>
+      <li class="tag-list__item">UI Implementation</li>
+    </ul>
   </div>
   <div class="hero__scroll-cue" aria-hidden="true"><span></span></div>
 </section>
 
 <section class="career" id="career">
   <h2 class="career__heading">경력</h2>
-
   <div class="career__group">
+    <h3 class="career__group-title">경력 요약</h3>
+    <table class="career__summary table table--row-head box box--subtle">
+      <tbody>
+        {% for item in career.summary %}
+        <tr class="table__row">
+          <th class="table__head" scope="row">{{ item.title }}</th>
+          <td class="table__cell">{{ item.content }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
     <h3 class="career__group-title">프리랜서 프로젝트</h3>
     <div class="accordion">
       {% for item in career.freelance %}
@@ -100,7 +117,7 @@ extraStyles: demo-components.css
   <h2 class="component-list__heading">컴포넌트 라이브러리</h2>
   <div class="component-list__grid">
     {% for cs in components %}
-    <div class="component-card">
+    <div class="component-card box box--lg">
       {# 홈 미리보기는 실제 데모 마크업 재사용. 전용 스크립트는 없고 main.js의 전역 setup이 초기화하며, inert로 상호작용만 차단 #}
       <div class="component-card__preview component-demo component-demo--{{ cs.slug }}" inert aria-hidden="true">
         {% include "demos/" + cs.slug + ".njk" %}
@@ -108,8 +125,8 @@ extraStyles: demo-components.css
       <div class="component-card__body">
         <h3 class="component-card__title"><a class="component-card__link" href="/components/{{ cs.slug }}/">{{ cs.title }}</a></h3>
         <p class="component-card__summary">{{ cs.summary }}</p>
-        <ul class="component-card__tags">
-          {% for tag in cs.tags %}<li class="component-card__tag">{{ tag }}</li>{% endfor %}
+        <ul class="tag-list">
+          {% for tag in cs.tags %}<li class="tag-list__item">{{ tag }}</li>{% endfor %}
         </ul>
       </div>
     </div>
@@ -122,7 +139,7 @@ extraStyles: demo-components.css
   <p class="contact__lead">{{ contact.lead }}</p>
   <ul class="contact__list">
     {% for channel in contact.channels %}
-    <li class="contact__item">
+    <li class="contact__item box box--subtle">
       <span class="contact__icon" aria-hidden="true">
         {% if channel.icon == "email" %}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>

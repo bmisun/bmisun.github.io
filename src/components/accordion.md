@@ -14,7 +14,7 @@ FAQ 목록처럼 여러 항목을 여닫는 아코디언 제작. 항목이 여�
 1. `aria-expanded`/`aria-controls`/`role="region"` 등 정확한 ARIA 구조
 2. 그룹 안에서 하나만 열리는 방식(single)과 항목마다 독립적으로 열리는 방식(multiple) 둘 다 지원
 3. 패널 여닫힘 시 콘텐츠 길이에 유연하게 대응하는 부드러운 높이 트랜지션
-4. JS가 로드되기 전에도 콘텐츠 자체는 보이는 프로그레시브 인핸스먼트
+4. JS가 꺼진 환경에서도 콘텐츠 자체는 보이는 프로그레시브 인핸스먼트
 5. 아코디언 그룹이 여러 개 있을 수 있는 다중 인스턴스 대비
 
 ## 구현 과정
@@ -43,7 +43,7 @@ FAQ 목록처럼 여러 항목을 여닫는 아코디언 제작. 항목이 여�
 
 ### 프로그레시브 인핸스먼트 — 초기 상태를 마크업에 먼저 확정
 
-각 항목의 초기 열림 상태는 JS 실행 결과가 아니라 `.accordion__item`의 `data-default-open` 속성으로 마크업 단계에서 이미 결정되도록 설계했다 — `.accordion__panel`의 CSS 기본값 자체가 "열림"이라, JS가 아직 로드되지 않았거나 실패해도 모든 내용이 화면에 그대로 보인다. JS가 로드되면 `data-default-open`이 없는 항목만 `is-collapsed`를 붙여 접는다.
+각 항목의 초기 열림 상태는 JS 실행 결과가 아니라 `.accordion__item`의 `data-default-open` 속성으로 마크업 단계에서 이미 결정되도록 설계했다 — `.accordion__panel`의 CSS 기본값 자체가 "열림"이라, JS가 꺼진 환경에서는 모든 내용이 화면에 그대로 보인다. JS가 켜져 있으면 깜빡임을 막기 위해 `base.njk`의 인라인 스크립트가 `data-default-open`이 없는 항목을 먼저 접고, 이어서 `main.js`가 같은 기준으로 상태와 `aria-expanded`를 맞춘다. 인라인 스크립트만 실행되고 `main.js` 로드가 실패하면 접힌 항목을 열 수 없는 점은 남은 과제다.
 
 ```js
 const isOpen = item.hasAttribute("data-default-open");
@@ -72,11 +72,11 @@ single 모드의 토글 로직은 "지금 클릭한 트리거가 이미 열려�
 
 페이지에 아코디언 그룹이 여러 개 동시에 있을 수 있다는 전제 아래, single/multiple 로직 모두 `document.querySelectorAll(selector).forEach(containerEl => { ... })` 구조로 감싸 그룹마다 독립된 `entries` Map과 `activeTrigger`(single 모드) 클로저를 갖도록 설계했다. 클래스 네이밍은 처음부터 `.accordion__item`, `.accordion__trigger`, `.accordion__panel`, `.accordion__panel-inner`처럼 엄격한 BEM으로 작성했다.
 
-이벤트 위임 → `Map` 캐싱 → `setup*` 함수로 인스턴스 격리하는 이 패턴은 이후 탭·드롭다운·슬라이더를 만들 때도 그대로 가져다 쓴 원형이 됐다.
+이벤트 위임 → `Map` 캐싱 → `setup*` 함수로 인스턴스를 격리하는 이 패턴은 이후 컴포넌트의 출발점이 됐다. 탭은 세 가지를 모두 이어받았고, 슬라이더는 이벤트 위임과 인스턴스 격리를, 드롭다운은 이벤트 위임을 가져다 썼다.
 
 ## 결과
 
 - ARIA 구조를 갖춘 아코디언(버튼+`aria-expanded`+`role="region"`)을 single(단일 오픈)/multiple(독립 오픈) 두 모드로 지원
-- JS 없이 `height` 계산 없는 `grid-template-rows` CSS 트랜지션만으로 여닫히는 구조로, 콘텐츠 높이가 달라져도 항상 정확하게 애니메이션
-- `data-default-open` 기반으로 JS 로드 이전에도 콘텐츠가 보이는 프로그레시브 인핸스먼트 확보
+- JS가 `height`를 계산하지 않고 `grid-template-rows` CSS 트랜지션으로 여닫히는 구조로, 콘텐츠 높이가 달라져도 항상 정확하게 애니메이션
+- `data-default-open`으로 초기 상태를 정하고, JS가 꺼진 환경에서는 콘텐츠가 모두 보이는 프로그레시브 인핸스먼트 확보
 - 이벤트 위임 + `Map` 캐싱으로 트리거 개수와 무관하게 확장 가능한 구조, 다중 인스턴스 대비까지 완료

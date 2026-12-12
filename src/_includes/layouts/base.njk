@@ -8,8 +8,10 @@
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  {# 로드 순서가 곧 우선순위: 토큰·리셋 → 재사용 컴포넌트(기본값) → 사이트 전용(자리별 덮어쓰기). 순서를 바꾸지 말 것 #}
+  <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/component.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
   {% if extraStyles %}<link rel="stylesheet" href="/assets/css/{{ extraStyles }}">{% endif %}
   <script>
     // FOUC 방지: 렌더링 전에 저장된 테마 적용

@@ -169,7 +169,8 @@ export function setupSlider(selector = ".slider") {
     function moveSlide(idx) {
       if (isAnimating) return;
 
-      if (idx === currentIndex) return;
+      // 점 사이 빈틈 클릭은 idx가 -1
+      if (idx < 0 || idx === currentIndex) return;
       currentIndex = idx;
       updateDots(idx);
       setTrackPosition(isCenterInfinite ? realCount + idx : idx);

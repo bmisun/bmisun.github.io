@@ -43,12 +43,13 @@ portfolio-site/
     │       └── footer.njk
     ├── assets/
     │   ├── scss/
-    │   │   ├── style.scss              # 전역 스타일 원본 (라이트/다크 디자인 토큰, BEM)
-    │   │   ├── component.scss          # 컴포넌트 스타일 진입점 (components/*를 @use)
+    │   │   ├── base.scss               # 1층: 라이트/다크 디자인 토큰 + 리셋
+    │   │   ├── component.scss          # 2층: 컴포넌트 스타일 진입점 (components/*를 @use)
+    │   │   ├── style.scss              # 3층: 사이트 전용 레이아웃·블록 (BEM). 로드 순서 base → component → style
     │   │   ├── _shared.scss            # 컴포넌트 간 공유 placeholder (포커스 링 등)
-    │   │   ├── components/             # 컴포넌트별 스타일 (_btn, _accordion, _tabs, _modal, _dropdown, _slider, _form)
+    │   │   ├── components/             # 컴포넌트별 스타일 (_btn, _accordion, _tabs, _modal, _dropdown, _slider, _form, _tag-list, _box, _table)
     │   │   └── demo-components.scss    # 컴포넌트 데모 전용 스타일 원본
-    │   ├── css/                # ↑ scss를 컴파일한 결과물 style/component/demo-components.css (자동 생성, 직접 수정 금지)
+    │   ├── css/                # ↑ scss를 컴파일한 결과물 base/component/style/demo-components.css (자동 생성, 직접 수정 금지)
     │   ├── js/
     │   │   ├── main.js         # 컴포넌트 초기화, 히어로 인트로, 스크롤 등장, 목차(TOC), 다크모드 토글, 헤더 높이 보정
     │   │   └── components/     # 컴포넌트 6개 모듈 (setupAccordion*, setupTabs, setupModal, setupDropdown, setupSlider, setupFormValidation)

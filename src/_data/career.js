@@ -4,6 +4,28 @@ module.exports = {
     prefix: "위 인용구는 2026년 초 진행한 위시켓 레퍼런스 체크 내용 중 일부를 발췌한 것입니다.",
     label: "전문 보기 (로그인 필요)",
   },
+  summary: [
+    {
+      title: "총 경력",
+      content: "웹디자인 · 웹퍼블리싱 12년+"
+    },
+    {
+      title: "주요 분야",
+      content: "웹사이트 구축 · UI 퍼블리싱 · 반응형 웹"
+    },
+    {
+      title: "전문 역량",
+      content: "HTML · CSS · JavaScript"
+    },
+    {
+      title: "업무 강점",
+      content: "디자인 분석 · 구조 설계 · 유지보수 및 문제 해결"
+    },
+    {
+      title: "근무 형태",
+      content: "정규직 · 프리랜서 · 프로젝트 계약"
+    }
+  ],
   freelance: [
     {
       title: "LG U+ 정보보안포탈 구축 참여",

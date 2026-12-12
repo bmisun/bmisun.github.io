@@ -10,8 +10,8 @@ extraStyles: demo-components.css
     <h1 class="content-view__title">{{ title }}</h1>
     {% if summary %}<p class="content-view__summary">{{ summary }}</p>{% endif %}
     {% if tags %}
-    <ul class="content-view__tags">
-      {% for tag in tags %}<li class="content-view__tag">{{ tag }}</li>{% endfor %}
+    <ul class="tag-list">
+      {% for tag in tags %}<li class="tag-list__item">{{ tag }}</li>{% endfor %}
     </ul>
     {% endif %}
   </header>
@@ -36,7 +36,7 @@ extraStyles: demo-components.css
       {% for cs in components %}
       {% if cs.slug != page.fileSlug %}
       <li class="component-more-list__item">
-        <a class="component-more-list__link" href="/components/{{ cs.slug }}/">
+        <a class="component-more-list__link box box--subtle" href="/components/{{ cs.slug }}/">
           <span class="component-more-list__title">{{ cs.title }}</span>
           <span class="component-more-list__summary">{{ cs.summary }}</span>
         </a>

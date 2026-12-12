@@ -23,11 +23,11 @@ layout: layouts/components.njk
 
 ### touched 상태 관리
 
-"이미 검증했는지"(touched)는 DOM 속성에서 역으로 추론하지 않고 별도의 `hasBeenValidated` 불리언 변수로 명시적으로 관리했다. `aria-invalid`는 `null`/`'true'`/`'false'` 세 상태를 갖는데 `'false'`도 문자열이라 조건문에서는 truthy로 취급되므로, "한 번도 검증 안 한 상태"와 "성공 상태"를 이 속성만으로 구분할 수 없다. DOM 속성은 "지금 렌더링 결과"만 나타낼 뿐 "이력·과정" 정보는 별도 변수로 관리해야 한다는 원칙에 따른 설계다. 값을 비교할 때도 `getAttribute(name)`으로 읽은 문자열을 `=== 'true'`처럼 명시적으로 비교하는 방식을 일관되게 적용했다.
+"이미 검증했는지"(touched)는 DOM 속성에서 역으로 추론하지 않고 별도의 `hasBeenValidated` 불리언 변수로 명시적으로 관리했다. `aria-invalid`는 `null`/`'true'`/`'false'` 세 상태를 갖는데 `'false'`도 문자열이라 조건문에서는 truthy로 취급되므로, "한 번도 검증 안 한 상태"와 "성공 상태"를 이 속성만으로 구분할 수 없다. DOM 속성은 "지금 렌더링 결과"만 나타낼 뿐 "이력·과정" 정보는 별도 변수로 관리해야 한다는 원칙에 따른 설계다.
 
 ### 필드별 재사용 구조
 
-필드마다 독립된 `isValid`/`hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 `forceValidate`와 `input`을 담은 객체(`{ forceValidate, input }`)를 반환하는 클로저 패턴으로 설계했다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
+필드마다 독립된 `isValid`/`hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 검증·재검증·초기화 함수와 `input`을 담은 객체(`{ forceValidate, revalidate, reset, input }`)를 반환하는 클로저 패턴으로 설계했다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
 
 ### HTML5 내장 검증과 커스텀 규칙의 경계
 
@@ -45,6 +45,8 @@ layout: layouts/components.njk
 const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value === userPW.value;
 ```
 
+확인 규칙에는 `dependsOn: "userPW"`를 지정해, 확인 필드를 이미 검증한 뒤 원본 비밀번호를 바꾸면 일치 여부를 다시 판정한다. "취소"(`reset`)를 누르면 입력값과 함께 검증 메시지·테두리·touched 상태도 초기화한다.
+
 "원본 비밀번호를 입력하는 도중에도 확인 필드까지 실시간 성공 표시가 뜨는 게 맞는가"는 여러 서비스를 조사해 판단했다. "원본 형식 통과"와 "확인 필드 일치 여부"를 서로 독립적으로 표시하는 게 실무에서 흔한 패턴임을 확인하고 지금 구조를 유지했다.
 
 ### 여러 폭의 컨테이너에 들어가는 레이아웃
@@ -61,7 +63,7 @@ const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value ===
 
 제출 시 전체 필드를 재검증해 첫 에러 필드로 포커스를 이동한다. 배열 인덱스 조회 결과가 `0`(첫 필드 실패)이거나 `-1`(모두 통과)일 수 있다는 점을 고려해, `if(failIndex)`처럼 값 자체의 참/거짓을 판단하지 않고 `failIndex !== -1`로 명시적으로 비교했다. `0`은 falsy, `-1`은 truthy라 값 자체로 판단하면 뜻이 반대로 뒤집히기 때문이다.
 
-문법 오류 없이도 의도와 다르게 동작하는 코드(속성 비교, 정규식 반환값, falsy/truthy 판단, flex item의 최소 폭)는 눈에 잘 띄지 않는다. 검증 로직과 레이아웃 양쪽에 값과 크기를 명시적으로 다루는 습관을 일관되게 적용한 것도 그래서다.
+문법 오류 없이도 의도와 다르게 동작하는 코드(정규식 반환값, falsy/truthy 판단, flex item의 최소 폭)는 눈에 잘 띄지 않는다. 검증 로직과 레이아웃 양쪽에 값과 크기를 명시적으로 다루는 습관을 일관되게 적용한 것도 그래서다.
 
 ## 결과
 

@@ -1,0 +1,17 @@
+// 태그 목록
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    color: var(--color-accent);
+    background: var(--color-accent-subtle);
+  }
+}

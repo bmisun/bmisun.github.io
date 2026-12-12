@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       successMessage: "올바른 이름 형식입니다.",
     },
     userPWconfirm: {
+      dependsOn: "userPW",
       validate: (input) =>
         input.value.length > 0 && input.value === document.getElementById("userPW").value,
       errorMessage: "비밀번호가 일치하지 않습니다.",
@@ -69,6 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
       successMessage: "올바른 이름 형식입니다.",
     },
     "userPWconfirm-modal": {
+      dependsOn: "userPW-modal",
       validate: (input) =>
         input.value.length > 0 &&
         input.value === document.getElementById("userPW-modal").value,

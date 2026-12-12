@@ -39,10 +39,14 @@ export function setupModal() {
     const first = focusList[0];
     const last = focusList[focusList.length - 1];
 
-    if (e.shiftKey && document.activeElement === first) {
+    const active = document.activeElement;
+    const outside = !activeModal.contains(active);
+
+    // 제목(tabindex="-1")처럼 목록에 없는 곳에서 Shift+Tab 해도 밖으로 나가지 않게 함
+    if (e.shiftKey && (outside || active === first || !focusList.includes(active))) {
       e.preventDefault();
       last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && (outside || active === last)) {
       e.preventDefault();
       first.focus();
     }

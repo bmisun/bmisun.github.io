@@ -10,11 +10,11 @@ layout: layouts/base.njk
   <ul class="case-study-list__grid">
     {% for cs in caseStudies %}
     <li class="case-study-list__item">
-      <a class="case-study-list__link" href="/case-studies/{{ cs.slug }}/">
+      <a class="case-study-list__link box box--lg" href="/case-studies/{{ cs.slug }}/">
         <span class="case-study-list__title">{{ cs.title }}</span>
         <span class="case-study-list__summary">{{ cs.summary }}</span>
-        <ul class="case-study-list__tags">
-          {% for tag in cs.tags %}<li class="case-study-list__tag">{{ tag }}</li>{% endfor %}
+        <ul class="tag-list">
+          {% for tag in cs.tags %}<li class="tag-list__item">{{ tag }}</li>{% endfor %}
         </ul>
       </a>
     </li>

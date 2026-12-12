@@ -18,7 +18,7 @@
 .component-demo__group-label {
   margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -48,7 +48,7 @@
     margin: 0;
     max-width: 32em;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     line-height: 1.5;
   }
 

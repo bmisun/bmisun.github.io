@@ -94,8 +94,8 @@ export function setupDropdown() {
     );
 
     openedWithIndex = items.findIndex((item) => item.getAttribute("aria-selected") === "true");
-    if (openedWithIndex === -1) openedWithIndex = 0;
-    items[openedWithIndex].focus();
+    // 선택이 없으면 -1을 유지해 취소 때 "선택 없음"으로 복원, 포커스만 첫 옵션으로
+    items[Math.max(openedWithIndex, 0)].focus();
   }
 
   function dropdownClose(el, { commit = false } = {}) {

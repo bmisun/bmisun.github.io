@@ -49,7 +49,24 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
       return isValid;
     }
 
-    return { forceValidate, input };
+    // 비교 대상 필드가 바뀌었을 때, 이미 검증한 필드만 다시 검증
+    function revalidate() {
+      if (!hasBeenValidated) return;
+      isValid = validate(input);
+      inputCheck(isValid);
+    }
+
+    function reset() {
+      isValid = null;
+      hasBeenValidated = false;
+      input.removeAttribute("aria-invalid");
+      errorEl.innerText = "";
+      errorEl.classList.remove("form__error--success", "form__error--fail");
+      gsap.killTweensOf(rect);
+      rect.style.strokeDashoffset = perimeterRef.value;
+    }
+
+    return { forceValidate, revalidate, reset, input };
   }
 
   // perimeter를 객체로 전달: 리사이즈 때 갱신한 값이 기존 클로저에도 반영되도록
@@ -119,6 +136,9 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
     });
 
     validators.push(validator);
+    if (rule && rule.dependsOn) {
+      document.getElementById(rule.dependsOn).addEventListener("input", validator.revalidate);
+    }
     borderEntries.push({ input: field, svg, rect, perimeterRef });
   });
 
@@ -134,6 +154,8 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
     });
     ro.observe(form);
   }
+
+  form.addEventListener("reset", () => validators.forEach((v) => v.reset()));
 
   form.addEventListener("submit", (e) => {
     const results = validators.map((v) => v.forceValidate());

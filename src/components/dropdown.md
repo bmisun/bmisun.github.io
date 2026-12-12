@@ -29,7 +29,7 @@ if (!trigger) return;
 const state = trigger.getAttribute('aria-expanded'); // trigger로만 참조
 ```
 
-같은 원칙을 함수 경계에도 적용했다. `dropdownClose(trigger)`처럼 매개변수를 받는 함수는 함수 바깥의 전역 변수 대신 매개변수(및 그로부터 파생된 값 — `trigger`의 `aria-controls`로 다시 찾은 리스트, `getList(trigger)`)만 참조하도록 해서, 호출 순서가 바뀌어도 깨지지 않는 독립적인 함수로 만들었다.
+같은 원칙을 함수 경계에도 적용했다. `dropdownClose(trigger)`처럼 닫을 대상은 매개변수로 받고, 리스트는 그 `trigger`의 `aria-controls`로 다시 찾는다(`getList(trigger)`). 지금 열린 트리거(`current`)와 열기 전 선택(`openedWithIndex`)만 `setupDropdown` 안의 클로저 변수로 공유한다.
 
 ### roving 포커스와 초기 포커스
 
@@ -37,7 +37,7 @@ const state = trigger.getAttribute('aria-expanded'); // trigger로만 참조
 
 ### 확정과 취소를 분리한 상태 구조
 
-Enter/Space(확정)와 ESC(취소)는 서로 다른 동작이므로 명확히 구분했다. `openedWithIndex`(열었을 때의 원래 선택)를 기억해두고, `dropdownClose(el, { commit })`의 `commit` 플래그로 "확정 시엔 지금 상태 유지, 취소 시엔 원래 선택으로 복원"을 분기하는 구조로 설계했다. 이 되돌리기 로직은 `dropdownClose` 자체의 책임으로 둬서, ESC뿐 아니라 배경 클릭이나 다른 트리거 클릭으로 닫히는 모든 경로에 일관되게 적용되도록 했다.
+Enter/Space(확정)와 ESC(취소)는 서로 다른 동작이므로 명확히 구분했다. `openedWithIndex`(열었을 때의 원래 선택, 선택이 없었으면 `-1`)를 기억해두고, `dropdownClose(el, { commit })`의 `commit` 플래그로 "확정 시엔 지금 상태 유지, 취소 시엔 원래 선택으로 복원"을 분기하는 구조로 설계했다. 이 되돌리기 로직은 `dropdownClose` 자체의 책임으로 둬서, ESC뿐 아니라 배경 클릭이나 다른 트리거 클릭으로 닫히는 모든 경로에 일관되게 적용되도록 했다.
 
 ### 역할 분리
 
