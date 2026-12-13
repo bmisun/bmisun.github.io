@@ -1,0 +1,158 @@
+// UI 가이드 페이지 전용 (front matter extraStyles로 이 페이지만 로드)
+// 미리보기 안의 버튼·박스·표·태그는 실제 사이트 클래스 그대로 쓰고, 여기서는 배치와 견본만 정한다
+
+// 미리보기: 틀(배경·테두리) 없이 배치만. 박스 견본이 들어가므로 틀을 두면 상자 안 상자가 됨
+.guide-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+
+  // 세로로 쌓는 미리보기 (표, 글자 견본)
+  &--stack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  // 카드 하나를 실제 그리드 칸 폭으로 보여 줄 때
+  &--narrow {
+    display: block;
+    max-width: 320px;
+  }
+
+  // .content-view__body의 ul·li 규칙(본문 목록용 들여쓰기·간격)이 미리보기 안 컴포넌트까지 내려오므로 되돌림
+  & .tag-list {
+    margin: 0;
+    padding-left: 0;
+  }
+
+  & .tag-list__item {
+    margin-bottom: 0;
+  }
+}
+
+// 항목 명세 표: 바깥 모양은 .table + .box 조합, 여기서는 다음 블록과의 간격만
+.guide-spec {
+  margin: 0 0 var(--space-6);
+}
+
+// 색 견본: 테마 탭(.tabs)의 패널마다 data-theme를 붙여 그 안에서만 해당 테마 토큰이 쓰이게 함
+// 기본 탭 패널은 보조 글자·작은 글씨라, 견본 패널에서는 본문 글자색과 넉넉한 여백으로 덮어씀
+.guide-swatch-panel {
+  padding: var(--space-6);
+  color: var(--color-text);
+}
+
+.guide-swatch-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.guide-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+
+  &__chip {
+    height: 48px;
+    margin-bottom: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  &__name {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  &__role,
+  &__value {
+    color: var(--color-text-muted);
+  }
+
+  &__value {
+    font-family: var(--font-mono);
+  }
+}
+
+// 간격·글자 크기 눈금: 이름 | 견본 두 칸
+.guide-scale {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-6);
+
+  &__name {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  &__bar {
+    height: 12px;
+    background: var(--color-accent);
+    border-radius: 2px;
+  }
+
+  &__text {
+    line-height: 1.3;
+  }
+}
+
+// 모서리·그림자 견본
+.guide-sample {
+  display: flex;
+  align-items: flex-end;
+  width: 96px;
+  height: 72px;
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+// 박스 견본: 박스는 padding이 없으므로 견본에서 넣음
+.guide-box-sample {
+  width: 180px;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+// 타이포 역할 견본: 각 역할의 크기·굵기만 재현 (간격은 표로 설명)
+// %text-*는 style.scss 안에 있어 이 파일에서 @extend할 수 없으므로 값을 옮겨 적음. 역할 값을 바꾸면 여기도 같이 바꿀 것
+.guide-type {
+  &--page-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  &--section-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  &--item-title {
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  &--label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  &--summary {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+}

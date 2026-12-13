@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+extraStyles: guide.css
+---
+{# 상세 페이지와 같은 content-view 뼈대(본문 + 우측 목차). 목록이 따로 없는 단독 페이지라 뒤로 가기 링크는 두지 않음 #}
+<article class="content-view guide">
+  <header class="content-view__header">
+    <h1 class="content-view__title">{{ title }}</h1>
+    {% if summary %}<p class="content-view__summary">{{ summary }}</p>{% endif %}
+  </header>
+
+  <div class="content-view__layout">
+    <div class="content-view__body">
+      {{ content | safe }}
+    </div>
+    <nav class="content-view__toc" aria-label="이 문서의 목차" hidden></nav>
+  </div>
+</article>
+
+<script>
+  // 색 견본: 탭 초기값을 지금 테마로 맞추고(탭 초기화는 main.js가 나중에 하므로 그 전에), 각 패널에 실제 적용된 값을 적음
+  (function () {
+    var current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    document.querySelectorAll("[data-swatch-theme]").forEach(function (tab) {
+      var selected = tab.getAttribute("data-swatch-theme") === current;
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
+    document.querySelectorAll("[data-swatch-token]").forEach(function (el) {
+      el.textContent = getComputedStyle(el).getPropertyValue(el.getAttribute("data-swatch-token")).trim();
+    });
+  })();
+</script>

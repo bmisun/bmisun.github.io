@@ -1,7 +1,10 @@
 // 1층: 토큰 + 리셋. 컴포넌트(component.css)와 사이트 스타일(style.css)이 모두 이 값을 참조
 // 로드 순서: base.css → component.css → style.css (base.njk). 같은 우선순위면 뒤에 오는 층이 이기므로,
 // 컴포넌트는 기본값을 정하고 style.css가 자리별로 덮어쓴다. 순서를 바꾸면 덮어쓰기가 깨짐
-:root {
+// 테마: <html data-theme>로 페이지 전체를 바꾸고, 일부 영역에 data-theme를 붙이면 그 안만 해당 테마 값이 됨 (UI 가이드 색 견본)
+// 다크 블록이 뒤에 있어 html에 둘 다 맞을 때 다크가 이김. 순서를 바꾸지 말 것
+:root,
+[data-theme="light"] {
   // 코드블록 주석의 한글도 일관되게 나오도록 Pretendard를 fallback에 포함
   --font-sans: "Pretendard", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, Menlo, "Pretendard", monospace;
@@ -75,27 +78,27 @@
 
   --code-inline-bg: #e9ebf1;
   --code-inline-text: #383b46;
+}
 
-  &:root[data-theme="dark"] {
-    color-scheme: dark;
-    --color-bg: #101114;
-    --color-bg-subtle: #1a1b20;
-    --color-bg-elevated: #1d1e24;
-    --color-text: #f1f2f4;
-    --color-text-muted: #9a9da6;
-    --color-border: #2a2c33;
-    --color-accent: #8b87f7;
-    --color-accent-contrast: #101114;
-    --color-accent-subtle: #26243f;
-    --color-success: #4ade80;
-    --color-success-bg: #143324;
-    --color-danger: #f87171;
-    --color-danger-bg: #3a1a1a;
-    --code-inline-bg: #2a2c35;
-    --code-inline-text: #cfd2db;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #101114;
+  --color-bg-subtle: #1a1b20;
+  --color-bg-elevated: #1d1e24;
+  --color-text: #f1f2f4;
+  --color-text-muted: #9a9da6;
+  --color-border: #2a2c33;
+  --color-accent: #8b87f7;
+  --color-accent-contrast: #101114;
+  --color-accent-subtle: #26243f;
+  --color-success: #4ade80;
+  --color-success-bg: #143324;
+  --color-danger: #f87171;
+  --color-danger-bg: #3a1a1a;
+  --code-inline-bg: #2a2c35;
+  --code-inline-text: #cfd2db;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 * {

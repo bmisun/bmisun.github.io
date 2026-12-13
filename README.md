@@ -35,6 +35,7 @@ portfolio-site/
     │   ├── layouts/
     │   │   ├── base.njk          # 공통 뼈대 (헤더/네비/푸터, 다크모드 FOUC 방지, 메타 태그)
     │   │   ├── components.njk    # 컴포넌트 상세 페이지 템플릿 (레이아웃 체이닝으로 base 상속)
+    │   │   ├── guide.njk         # UI 가이드 페이지 템플릿 (본문 + 목차, guide.css 로드)
     │   │   └── case-study.njk    # 케이스 스터디 상세 페이지 템플릿 (라이브 데모 없이 본문 위주)
     │   ├── demos/                 # 각 컴포넌트 데모 마크업 — 상세 페이지 + 홈 미리보기 공용 (동작은 main.js가 초기화)
     │   └── partials/
@@ -48,7 +49,8 @@ portfolio-site/
     │   │   ├── style.scss              # 3층: 사이트 전용 레이아웃·블록 (BEM). 로드 순서 base → component → style
     │   │   ├── _shared.scss            # 컴포넌트 간 공유 placeholder (포커스 링 등)
     │   │   ├── components/             # 컴포넌트별 스타일 (_btn, _accordion, _tabs, _modal, _dropdown, _slider, _form, _tag-list, _box, _table)
-    │   │   └── demo-components.scss    # 컴포넌트 데모 전용 스타일 원본
+    │   │   ├── demo-components.scss    # 컴포넌트 데모 전용 스타일 원본
+    │   │   └── guide.scss              # UI 가이드 페이지 전용 (견본 배치)
     │   ├── css/                # ↑ scss를 컴파일한 결과물 base/component/style/demo-components.css (자동 생성, 직접 수정 금지)
     │   ├── js/
     │   │   ├── main.js         # 컴포넌트 초기화, 히어로 인트로, 스크롤 등장, 목차(TOC), 다크모드 토글, 헤더 높이 보정
@@ -66,6 +68,7 @@ portfolio-site/
     ├── case-studies/         # 케이스 스터디 원고 (프로젝트 단위, case-study.njk 레이아웃 사용)
     │   │                       # index.njk가 목록 페이지(/case-studies/), 나머지 .md가 각 상세 페이지
     │   └── portfolio-site.md  # 이 포트폴리오 사이트 자체에 대한 케이스 스터디 (다음 항목: 미니프로젝트)
+    ├── guide/index.md         # UI 가이드 (/guide/): 토큰, 타이포 역할, 공통 요소(버튼·박스·표·태그), 조립 예시
     └── index.njk              # 홈 (히어로 + 컴포넌트 라이브러리 카드 목록 + 경력 + 소개)
 ```
 
