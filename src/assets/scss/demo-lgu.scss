@@ -1,0 +1,307 @@
+// LG U+ 정보보안포탈 케이스 스터디 전용 데모 스타일 (case-studies/lgu-security-portal.md의 extraStyles)
+// 실제 프로젝트 코드가 아니라 구조를 일반적인 형태로 다시 만든 예시
+@use "sass:color";
+@use "sass:map";
+
+// ---------- 데모 공통 틀 ----------
+.cs-demo {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+
+  &__label {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+  }
+
+  &__caption {
+    margin: var(--space-3) 0 var(--space-2);
+    font-weight: 600;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &--bad {
+      color: var(--color-danger);
+    }
+
+    &--good {
+      color: var(--color-success);
+    }
+  }
+
+  // 스크롤 확인용 반복 행
+  &__row {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+// 스크롤 영역 공통: 키보드로도 스크롤할 수 있게 tabindex를 주고 포커스 표시
+%scroll-area {
+  overflow-y: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+}
+
+// ---------- 데모 1: 테두리 안쪽만 스크롤되는 전체 레이아웃 ----------
+.scroll-frame {
+  display: flex;
+  flex-direction: column;
+  height: 260px; // 실제 화면에서는 100vh
+  border: 4px solid var(--color-text);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  overflow: hidden; // 테두리 밖으로 넘치는 부분은 잘림
+
+  &__header {
+    flex: none;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: 600;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+  }
+
+  // 핵심: flex 자식의 기본 min-height: auto 때문에 body가 내용만큼 늘어나므로 0으로 풀어 줌
+  &--fixed &__body {
+    min-height: 0;
+  }
+
+  &__side {
+    flex: none;
+    width: 72px;
+    padding: var(--space-3);
+    border-right: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  &__main {
+    @extend %scroll-area;
+    flex: 1;
+  }
+}
+
+// ---------- 데모 2: 모달 안 부분 스크롤 ----------
+.split-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 320px; // 실제 화면에서는 max-height: 90vh 등 화면 기준
+  margin-bottom: var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__header,
+  &__footer {
+    flex: none;
+    padding: var(--space-2) var(--space-4);
+    font-weight: 600;
+  }
+
+  &__header {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__footer {
+    border-top: 1px solid var(--color-border);
+    text-align: right;
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+}
+
+// 공통 분할 구조: __top은 고정, __row는 남은 높이를 차지, __pane--scroll을 붙인 칸만 스크롤
+// 중첩된 flex마다 min-height: 0이 이어져야 안쪽 칸까지 높이 제한이 전달됨
+.split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  &__top {
+    flex: none;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-subtle);
+  }
+
+  &__row {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  &__pane {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-3);
+    border-right: 1px solid var(--color-border);
+
+    &:last-child {
+      border-right: 0;
+    }
+
+    &--narrow {
+      flex: 0 0 96px;
+    }
+
+    &--scroll {
+      @extend %scroll-area;
+      padding: 0;
+    }
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+}
+
+// ---------- 데모 3: hover 배경 명도에 따른 글자색 반전 ----------
+$text-on-light: #16171a;
+$text-on-dark: #ffffff;
+
+// 배경색의 명도(HSL lightness)가 기준보다 밝으면 어두운 글자, 어두우면 밝은 글자
+@function text-on($bg, $threshold: 60%) {
+  @if color.channel($bg, "lightness", $space: hsl) > $threshold {
+    @return $text-on-light;
+  }
+  @return $text-on-dark;
+}
+
+$tone-colors: (
+  "yellow": #ffd43b,
+  "mint": #63e6be,
+  "sky": #74c0fc,
+  "magenta": #e6007e,
+  "navy": #1c2a5a,
+  "charcoal": #343a40,
+);
+
+.tone-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tone-btn {
+  min-height: var(--btn-height);
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-theme);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @each $name, $bg in $tone-colors {
+    &--#{$name}:hover,
+    &--#{$name}:focus-visible {
+      background: $bg;
+      border-color: $bg;
+      color: text-on($bg);
+    }
+  }
+}
+
+// ---------- 데모 4: 위치(부모)에 따라 색이 바뀌는 SVG 아이콘 ----------
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+// 아이콘은 색을 직접 갖지 않고, 부모 블록이 정한 --icon-color를 따름 (없으면 글자색)
+.svg-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: var(--icon-color, currentColor);
+  vertical-align: middle;
+}
+
+.icon-toolbar {
+  --icon-color: var(--color-text-muted);
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.icon-notice {
+  --icon-color: var(--color-danger);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-danger-bg);
+  border-radius: var(--radius-sm);
+
+  &--success {
+    --icon-color: var(--color-success);
+    background: var(--color-success-bg);
+  }
+}
+
+// 라이트·다크 모드와 관계없이 어두운 메뉴
+.icon-menu {
+  --icon-color: #9aa3b5;
+  padding: var(--space-2);
+  background: #23262f;
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+
+    &--active {
+      --icon-color: #ffffff;
+      background: #e6007e;
+    }
+  }
+}

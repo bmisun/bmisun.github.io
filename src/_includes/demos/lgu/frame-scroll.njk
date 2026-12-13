@@ -1,0 +1,24 @@
+{# LG U+ 케이스 스터디 데모 1: 테두리 안쪽만 스크롤되는 전체 레이아웃. 두 화면의 차이는 scroll-frame--fixed(min-height: 0) 하나 #}
+<div class="cs-demo">
+  <div class="cs-demo__label">다시 만든 예시 · '수정 후' 화면의 본문을 스크롤해 보세요</div>
+  <div class="cs-demo__grid">
+    {%- for state in ["broken", "fixed"] -%}
+    <div class="cs-demo__item">
+      {%- if state == "broken" -%}
+      <div class="cs-demo__caption cs-demo__caption--bad">수정 전 · 아래가 잘리고 스크롤 안 됨</div>
+      {%- else -%}
+      <div class="cs-demo__caption cs-demo__caption--good">수정 후 · 본문만 스크롤</div>
+      {%- endif -%}
+      <div class="scroll-frame{{ ' scroll-frame--fixed' if state == 'fixed' }}">
+        <div class="scroll-frame__header">정보보안포탈</div>
+        <div class="scroll-frame__body">
+          <div class="scroll-frame__side">메뉴</div>
+          <div class="scroll-frame__main" tabindex="0" aria-label="본문 영역 {{ '수정 전' if state == 'broken' else '수정 후' }}">
+            {%- for i in range(1, 21) -%}<div class="cs-demo__row">목록 항목 {{ i }}</div>{%- endfor -%}
+          </div>
+        </div>
+      </div>
+    </div>
+    {%- endfor -%}
+  </div>
+</div>

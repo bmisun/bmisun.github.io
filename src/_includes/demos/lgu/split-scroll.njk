@@ -1,0 +1,42 @@
+{# LG U+ 케이스 스터디 데모 2: 모달 안 부분 스크롤. 같은 split 구조에서 split__pane--scroll을 붙인 칸만 스크롤 #}
+<div class="cs-demo">
+  <div class="cs-demo__label">다시 만든 예시 · 스크롤 칸을 바꿔도 같은 구조를 씁니다</div>
+  <div class="cs-demo__caption">T자형 · 위는 고정, 아래 오른쪽만 스크롤</div>
+  <div class="split-dialog">
+    <div class="split-dialog__header">신청 상세</div>
+    <div class="split-dialog__body">
+      <div class="split">
+        <div class="split__top">신청자 · 신청일 · 상태 (고정 영역)</div>
+        <div class="split__row">
+          <div class="split__pane split__pane--narrow">
+            <span class="split__label">요약</span>항목 정보
+          </div>
+          <div class="split__pane split__pane--scroll" tabindex="0" aria-label="신청 내역">
+            {%- for i in range(1, 21) -%}<div class="cs-demo__row">신청 내역 {{ i }}</div>{%- endfor -%}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="split-dialog__footer">닫기</div>
+  </div>
+  <div class="cs-demo__caption">3분할 · 왼쪽 목록과 가운데 상세는 각각 스크롤, 오른쪽은 고정</div>
+  <div class="split-dialog">
+    <div class="split-dialog__header">승인 처리</div>
+    <div class="split-dialog__body">
+      <div class="split">
+        <div class="split__row">
+          <div class="split__pane split__pane--scroll" tabindex="0" aria-label="승인 대상">
+            {%- for i in range(1, 16) -%}<div class="cs-demo__row">대상 {{ i }}</div>{%- endfor -%}
+          </div>
+          <div class="split__pane split__pane--scroll" tabindex="0" aria-label="상세 내용">
+            {%- for i in range(1, 26) -%}<div class="cs-demo__row">상세 내용 {{ i }}</div>{%- endfor -%}
+          </div>
+          <div class="split__pane split__pane--narrow">
+            <span class="split__label">처리</span>승인 / 반려
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="split-dialog__footer">저장</div>
+  </div>
+</div>

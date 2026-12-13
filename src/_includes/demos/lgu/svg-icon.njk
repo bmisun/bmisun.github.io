@@ -1,0 +1,31 @@
+{# LG U+ 케이스 스터디 데모 4: 같은 SVG 아이콘이 놓인 위치(부모 블록)의 --icon-color를 따름. 색상별 클래스 없음 #}
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="lgu-icon-search" viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></symbol>
+  <symbol id="lgu-icon-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5z"/></symbol>
+  <symbol id="lgu-icon-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+  <symbol id="lgu-icon-alert" viewBox="0 0 24 24"><path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></symbol>
+</svg>
+<div class="cs-demo">
+  <div class="cs-demo__label">다시 만든 예시 · 아이콘은 모두 같은 SVG입니다</div>
+  <div class="cs-demo__grid">
+    <div class="cs-demo__item">
+      <div class="cs-demo__caption">툴바</div>
+      <div class="icon-toolbar">
+        <svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-search"/></svg>
+        <svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-doc"/></svg>
+        <svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-check"/></svg>
+      </div>
+      <div class="cs-demo__caption">안내 박스</div>
+      <div class="icon-notice"><svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-alert"/></svg>반려된 신청입니다.</div>
+      <div class="icon-notice icon-notice--success"><svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-check"/></svg>승인되었습니다.</div>
+    </div>
+    <div class="cs-demo__item">
+      <div class="cs-demo__caption">어두운 메뉴 · 선택된 항목</div>
+      <div class="icon-menu">
+        <div class="icon-menu__item"><svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-search"/></svg>조회</div>
+        <div class="icon-menu__item icon-menu__item--active"><svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-doc"/></svg>신청</div>
+        <div class="icon-menu__item"><svg class="svg-icon" aria-hidden="true"><use href="#lgu-icon-check"/></svg>승인</div>
+      </div>
+    </div>
+  </div>
+</div>
