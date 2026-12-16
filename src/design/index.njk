@@ -1,0 +1,72 @@
+---
+title: 디자인 병행 작업
+layout: layouts/base.njk
+extraStyles: design.css
+description: 2010~2020년 퍼블리싱과 함께 맡았던 웹 화면·브랜딩·인쇄물·제품 촬영 작업
+---
+{# 메인 흐름(경력 → 케이스 → UI 가이드 → 컴포넌트)과 분리한 페이지라 상단 메뉴에 넣지 않고, 홈 경력의 정규직 이력 아래 링크로만 연결 #}
+<section class="design-work">
+  <header class="design-work__header">
+    <h1 class="design-work__heading">{{ title }}</h1>
+    <p class="design-work__lead">{{ designWorks.intro }}</p>
+  </header>
+
+  {% for group in designWorks.groups %}
+  <section class="design-work__group">
+    <h2 class="design-work__group-title">{{ group.title }}</h2>
+    <ul class="design-work__grid">
+      {% for item in group.items %}
+      <li class="design-work__item box box--lg">
+        {# 크게 보기는 공통 모달(data-modal-target) 재사용 #}
+        <button class="design-work__thumb" type="button" data-modal-target="design-modal-{{ item.slug }}" aria-label="{{ item.title }} 크게 보기">
+          <img class="design-work__image" src="/assets/images/design/{{ item.slug }}.jpg" alt="" loading="lazy">
+        </button>
+        <div class="design-work__body">
+          <span class="design-work__badge design-work__badge--{{ item.role }}">{{ "디자인+퍼블리싱" if item.role == "both" else "디자인" }}</span>
+          <h3 class="design-work__title">{{ item.title }}</h3>
+          <p class="design-work__meta">{{ item.meta }}</p>
+          <p class="design-work__desc">{{ item.desc }}</p>
+          {% if item.tags.length %}
+          <ul class="tag-list">
+            {% for tag in item.tags %}<li class="tag-list__item">{{ tag }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</section>
+
+{% for group in designWorks.groups %}{% for item in group.items %}
+<div class="modal" id="design-modal-{{ item.slug }}" data-modal aria-hidden="true">
+  <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="design-modal-{{ item.slug }}-title">
+    <div class="modal__header">
+      <h2 class="modal__title" id="design-modal-{{ item.slug }}-title" tabindex="-1">{{ item.title }}</h2>
+      <button class="modal__close" type="button" data-modal-close aria-label="닫기">&times;</button>
+    </div>
+    <div class="modal__body">
+      <img class="design-work__full" src="/assets/images/design/{{ item.slug }}.jpg" alt="{{ item.title }} 작업 화면" loading="lazy">
+      {# 이미지만으로는 무엇을 했는지 안 보여서, 회사·범위·설명·한 일·도구를 함께 보여 줌 #}
+      <div class="design-work__detail">
+        <p class="design-work__detail-meta">
+          <span class="design-work__badge design-work__badge--{{ item.role }}">{{ "디자인+퍼블리싱" if item.role == "both" else "디자인" }}</span>
+          {{ item.meta }}
+        </p>
+        <p class="design-work__detail-desc">{{ item.desc }}</p>
+        {% if item.points.length %}
+        <ul class="design-work__detail-list">
+          {% for point in item.points %}<li class="design-work__detail-item">{{ point }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if item.tags.length %}
+        <ul class="tag-list">
+          {% for tag in item.tags %}<li class="tag-list__item">{{ tag }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}{% endfor %}

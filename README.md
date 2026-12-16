@@ -29,6 +29,7 @@ portfolio-site/
     │   ├── site.js            # 이름/직함/이메일 등 전역 정보
     │   ├── career.js          # 경력 아코디언 데이터 (프리랜서/정규직/강의)
     │   ├── contact.js         # 소개 문단 + 연락 채널
+    │   ├── designWorks.js    # 디자인 병행 작업 페이지 데이터 (2010~2020, 묶음별 카드)
     │   ├── components.js     # 컴포넌트 6개 메타데이터 (제목/슬러그/요약/태그)
     │   └── caseStudies.js    # 케이스 스터디 메타데이터 (프로젝트 단위, 지금은 포트폴리오 사이트 1개)
     ├── _includes/
@@ -50,12 +51,13 @@ portfolio-site/
     │   │   ├── _shared.scss            # 컴포넌트 간 공유 placeholder (포커스 링 등)
     │   │   ├── components/             # 컴포넌트별 스타일 (_btn, _accordion, _tabs, _modal, _dropdown, _slider, _form, _tag-list, _box, _table)
     │   │   ├── demo-components.scss    # 컴포넌트 데모 전용 스타일 원본
-    │   │   └── guide.scss              # UI 가이드 페이지 전용 (견본 배치)
+    │   │   ├── guide.scss              # UI 가이드 페이지 전용 (견본 배치)
+    │   │   └── design.scss             # 디자인 작업 페이지 전용 (카드 그리드, 썸네일)
     │   ├── css/                # ↑ scss를 컴파일한 결과물 base/component/style/demo-components.css (자동 생성, 직접 수정 금지)
     │   ├── js/
     │   │   ├── main.js         # 컴포넌트 초기화, 히어로 인트로, 스크롤 등장, 목차(TOC), 다크모드 토글, 헤더 높이 보정
     │   │   └── components/     # 컴포넌트 6개 모듈 (setupAccordion*, setupTabs, setupModal, setupDropdown, setupSlider, setupFormValidation)
-    │   └── images/            # 파비콘 등 (스크린샷은 추후 추가 예정)
+    │   └── images/            # 파비콘, design/(디자인 작업 이미지, 2021 이력서 PDF에서 잘라냄)
     ├── components/          # 컴포넌트 원고 (마크다운, components.njk 레이아웃 사용)
     │   │                       # 디렉터리 데이터 파일(components.11tydata.js)로 URL을
     │   │                       # /components/<slug>/ 로 통일한다.
@@ -68,6 +70,7 @@ portfolio-site/
     ├── case-studies/         # 케이스 스터디 원고 (프로젝트 단위, case-study.njk 레이아웃 사용)
     │   │                       # index.njk가 목록 페이지(/case-studies/), 나머지 .md가 각 상세 페이지
     │   └── portfolio-site.md  # 이 포트폴리오 사이트 자체에 대한 케이스 스터디 (다음 항목: 미니프로젝트)
+    ├── design/index.njk       # 디자인 병행 작업 (/design/): 메뉴에 없음, 홈 경력의 정규직 이력 아래 링크로만 연결
     ├── guide/index.md         # UI 가이드 (/guide/): 토큰, 타이포 역할, 공통 요소(버튼·박스·표·태그), 조립 예시
     └── index.njk              # 홈 (히어로 + 컴포넌트 라이브러리 카드 목록 + 경력 + 소개)
 ```
