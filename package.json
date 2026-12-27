@@ -5,13 +5,18 @@
   "scripts": {
     "sass:build": "sass src/assets/scss:src/assets/css --no-source-map",
     "sass:watch": "sass --watch src/assets/scss:src/assets/css",
-    "dev": "concurrently -n sass,11ty -c blue,green \"npm:sass:watch\" \"eleventy --serve\"",
-    "build": "npm run sass:build && eleventy"
+    "vue:build": "vite build",
+    "vue:watch": "vite build --watch",
+    "dev": "npm run sass:build && npm run vue:build && concurrently -n sass,vue,11ty -c blue,magenta,green \"npm:sass:watch\" \"npm:vue:watch\" \"eleventy --serve\"",
+    "build": "npm run sass:build && npm run vue:build && eleventy"
   },
   "devDependencies": {
     "@11ty/eleventy": "^2.0.1",
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "concurrently": "^9.1.0",
-    "sass": "^1.83.0"
+    "sass": "^1.83.0",
+    "vite": "^8.4.6",
+    "vue": "^3.5.48"
   }
 }

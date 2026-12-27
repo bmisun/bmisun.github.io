@@ -7,10 +7,12 @@ colors:
   - { name: "--color-bg", role: "페이지 기본 배경" }
   - { name: "--color-bg-subtle", role: "보조 배경 (박스·데모 영역)" }
   - { name: "--color-bg-elevated", role: "떠 있는 면 (모달·드롭다운)" }
+  - { name: "--color-bg-hover", role: "마우스를 올린 상태 (아이콘 버튼·목록 항목)" }
   - { name: "--color-text", role: "본문 글자" }
   - { name: "--color-text-muted", role: "보조 글자 (요약·라벨)" }
   - { name: "--color-border", role: "테두리·구분선" }
-  - { name: "--color-accent", role: "주 동작·선택·포커스" }
+  - { name: "--color-border-strong", role: "영역이 바뀌는 경계 (표 머리글 아래)" }
+  - { name: "--color-accent", role: "주 동작·선택" }
   - { name: "--color-accent-contrast", role: "accent 배경 위 글자" }
   - { name: "--color-accent-subtle", role: "옅은 강조 배경 (태그)" }
   - { name: "--color-success", role: "성공 글자 (폼 검증)" }
@@ -43,41 +45,41 @@ colors:
 
 CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같은 우선순위의 선택자는 나중에 불러온 쪽이 이기므로, 컴포넌트가 기본값을 정하고 사이트 스타일이 자리별로 덮어쓴다.
 
-<table class="guide-spec table box box--subtle">
-  <thead>
+<table class="guide-spec table table--row-head box box--subtle">
+  <thead class="table__header">
     <tr class="table__row">
-      <th class="table__head" scope="col">층</th>
+      <th class="table__head" scope="col">구분</th>
       <th class="table__head" scope="col">파일</th>
       <th class="table__head" scope="col">담는 것</th>
     </tr>
   </thead>
   <tbody>
     <tr class="table__row">
-      <td class="table__cell">1층</td>
+      <th class="table__head" scope="row">기본</th>
       <td class="table__cell"><code>base.scss</code></td>
       <td class="table__cell">디자인 토큰(색·간격·글자 크기·모서리), 리셋</td>
     </tr>
     <tr class="table__row">
-      <td class="table__cell">2층</td>
+      <th class="table__head" scope="row">컴포넌트</th>
       <td class="table__cell"><code>component.scss</code></td>
       <td class="table__cell">여러 곳에서 재사용하는 요소의 기본 모양 (버튼, 박스, 표, 태그, 컴포넌트 6개)</td>
     </tr>
     <tr class="table__row">
-      <td class="table__cell">3층</td>
+      <th class="table__head" scope="row">사이트</th>
       <td class="table__cell"><code>style.scss</code></td>
       <td class="table__cell">이 사이트에만 있는 레이아웃과 블록, 자리별 덮어쓰기</td>
     </tr>
   </tbody>
 </table>
 
-새 스타일을 쓸 때는 "다른 화면에서도 같은 모양으로 쓰일까"로 층을 고른다. 쓰일 것이면 2층에 요소로 만들고, 한 자리에서만 달라지는 값이면 3층에서 덮어쓴다. 2층 파일을 고쳐 한 자리의 사정을 맞추지 않는다.
+새 스타일을 쓸 때는 "다른 화면에서도 같은 모양으로 쓰일까"로 파일을 고른다. 쓰일 것이면 `component.scss`에 요소로 만들고, 한 자리에서만 달라지는 값이면 `style.scss`에서 덮어쓴다. 한 자리의 사정을 맞추려고 `component.scss`를 고치지 않는다.
 
 ### @extend와 mixin을 고르는 기준
 
 `@extend`는 스타일을 복사하지 않고, 대상 선택자가 쓰인 모든 자리에 내 선택자를 덧붙인다. 그래서 일반 클래스를 extend하면 그 클래스가 중첩이나 조합(`.nav .btn`, `.btn:hover`)으로 쓰인 자리마다 새 선택자가 생겨 CSS가 불어난다.
 
 - extend 대상은 일반 클래스가 아니라 placeholder(`%`)로 만든다. placeholder는 그 자체로는 CSS에 나오지 않는다.
-- 관계가 고정된 공통 스타일(같이 바뀌어야 하는 모양)은 placeholder를 extend한다. 예: `%btn-base`, `%box`, `%focus-ring`
+- 관계가 고정된 공통 스타일(같이 바뀌어야 하는 모양)은 placeholder를 extend한다. 예: `%btn-base`, `%box`
 - 쓰는 곳마다 값이 갈리거나 인자가 필요하면 mixin을 쓴다. mixin은 쓰는 곳마다 선언을 복사하므로, 값이 같은 스타일을 mixin으로 여러 번 넣지 않는다.
 
 ```scss
@@ -122,7 +124,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 ### 간격
 
-속성 종류(margin인지 gap인지)가 아니라, **떼어 놓으려는 두 대상의 구조적 크기 차이**로 단계를 고른다.
+가까운 내용끼리는 좁게, 다른 내용과는 넓게 둔다. margin과 gap 모두 같은 단계를 쓴다.
 
 <div class="guide-scale">
   <span class="guide-scale__name">--space-1 · 4</span><span class="guide-scale__bar" style="width: var(--space-1)"></span>
@@ -147,7 +149,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 ### 글자 크기
 
-5단계만 쓴다. 새 크기가 필요해 보이면 먼저 가까운 단계에 맞출 수 있는지 본다. 예를 들어 0.85rem과 0.9rem으로 흩어져 있던 값은 0.875rem(14px) 한 단계로 합쳤다.
+5단계만 쓴다. 새 크기가 필요해 보이면 먼저 가까운 단계에 맞출 수 있는지 본다.
 
 <div class="guide-scale">
   <span class="guide-scale__name">--text-xl · 28</span><span class="guide-scale__text" style="font-size: var(--text-xl)">페이지 제목</span>
@@ -159,7 +161,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 예외는 세 곳뿐이다. 화면 폭에 따라 커지는 히어로 제목(`clamp`), 둘러싼 글자에 맞추는 코드(`em`), 슬라이더 버튼의 아이콘 글리프.
 
-### 모서리, 그림자, 버튼 높이
+### 모서리, 그림자, 버튼 높이, 쌓임 순서
 
 <div class="guide-preview">
   <span class="guide-sample" style="border-radius: var(--radius-sm)">radius-sm</span>
@@ -172,6 +174,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 - 모서리: `sm`은 인라인 코드, 폼 입력, 탭, 드롭다운 목록 같은 작은 요소, `md`는 버튼과 기본 박스, `lg`는 목록의 대표 카드와 모달
 - 그림자: 화면 위에 떠 있는 것에만 쓴다. `sm`은 드롭다운 목록, `md`는 모달과 hover로 떠오른 카드. 평소 상태의 카드에는 그림자 대신 테두리를 쓴다
 - `--btn-height`(36px): `.btn`과 `.icon-btn`이 함께 참조해서, 나란히 놓여도 세로로 어긋나지 않는다
+- 쌓임 순서: 페이지 전체에서 겹치는 요소는 변수로만 정한다. `--z-header`(100)는 상단 메뉴, `--z-overlay`(200)는 모달. 컴포넌트 안에서만 앞뒤를 정할 때는 0~2의 작은 숫자를 직접 쓴다
 
 ## 타이포그래피 역할
 
@@ -185,22 +188,24 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
   <span class="guide-type guide-type--summary">요약 문구. 카드와 목록 항목의 보조 설명에 쓰는 글자다.</span>
 </div>
 
-<table class="guide-spec table box box--subtle">
-  <thead>
-    <tr class="table__row">
-      <th class="table__head" scope="col">역할</th>
-      <th class="table__head" scope="col">placeholder</th>
-      <th class="table__head" scope="col">크기·굵기</th>
-      <th class="table__head" scope="col">아래 간격</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class="table__row"><td class="table__cell">페이지 제목</td><td class="table__cell"><code>%text-page-title</code></td><td class="table__cell">xl · 700</td><td class="table__cell">space-3 (리드 문구가 바로 붙음)</td></tr>
-    <tr class="table__row"><td class="table__cell">섹션 제목</td><td class="table__cell"><code>%text-section-title</code></td><td class="table__cell">lg · 700</td><td class="table__cell">space-6. 리드 문구가 붙으면 space-3으로 덮어씀</td></tr>
-    <tr class="table__row"><td class="table__cell">라벨</td><td class="table__cell"><code>%text-label</code></td><td class="table__cell">xs · 600 · 대문자 · 자간 0.04em</td><td class="table__cell">쓰는 쪽에서 정함</td></tr>
-    <tr class="table__row"><td class="table__cell">요약 문구</td><td class="table__cell"><code>%text-summary</code></td><td class="table__cell">sm · muted · 줄간격 1.5</td><td class="table__cell">쓰는 쪽에서 정함</td></tr>
-  </tbody>
-</table>
+<div class="guide-spec table-scroll box box--subtle">
+  <table class="table table--row-head table-scroll__table">
+    <thead class="table__header">
+      <tr class="table__row">
+        <th class="table__head" scope="col">역할</th>
+        <th class="table__head" scope="col">placeholder</th>
+        <th class="table__head" scope="col">크기·굵기</th>
+        <th class="table__head" scope="col">아래 간격</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="table__row"><th class="table__head" scope="row">페이지 제목</th><td class="table__cell"><code>%text-page-title</code></td><td class="table__cell">xl · 700</td><td class="table__cell">space-3 (리드 문구가 바로 붙음)</td></tr>
+      <tr class="table__row"><th class="table__head" scope="row">섹션 제목</th><td class="table__cell"><code>%text-section-title</code></td><td class="table__cell">lg · 700</td><td class="table__cell">space-6. 리드 문구가 붙으면 space-3으로 덮어씀</td></tr>
+      <tr class="table__row"><th class="table__head" scope="row">라벨</th><td class="table__cell"><code>%text-label</code></td><td class="table__cell">xs · 600 · 대문자 · 자간 0.04em</td><td class="table__cell">쓰는 쪽에서 정함</td></tr>
+      <tr class="table__row"><th class="table__head" scope="row">요약 문구</th><td class="table__cell"><code>%text-summary</code></td><td class="table__cell">sm · muted · 줄간격 1.5</td><td class="table__cell">쓰는 쪽에서 정함</td></tr>
+    </tbody>
+  </table>
+</div>
 
 - 굵기: 페이지·섹션 제목은 700, 카드·목록 항목 제목과 라벨은 600
 - 줄간격: 본문 1.6, 요약 1.5, 히어로 제목 1.12
@@ -224,16 +229,17 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 <div class="guide-preview">
   <button class="btn" type="button">확인</button>
+  <button class="btn btn--secondary" type="button">팝업 열기</button>
   <button class="btn btn--outline" type="button">취소</button>
   <button class="icon-btn" type="button" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
 </div>
 
 <table class="guide-spec table table--row-head box box--subtle">
   <tbody>
-    <tr class="table__row"><th class="table__head" scope="row">언제 쓰나</th><td class="table__cell"><code>.btn</code>: 그 영역의 주 동작 하나 (확인, 열기)<br><code>.icon-btn</code>: 아이콘만으로 뜻이 통하는 도구 동작 (테마 전환, 닫기)</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">변형</th><td class="table__cell"><code>.btn--outline</code>: 주 동작 옆의 보조 동작 (취소)</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">피할 조합</th><td class="table__cell">채운 <code>.btn</code>을 한 영역에 둘 이상 나란히 두지 않는다. 주 동작이 어느 쪽인지 흐려진다<br>위험한 동작(삭제)이 생겨도 <code>--outline</code>의 색을 바꾸지 않고 <code>.btn--danger</code> modifier를 새로 만든다<br>다른 페이지로 이동하는 것은 버튼이 아니라 링크(<code>&lt;a&gt;</code>)로 만든다</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">사용처</th><td class="table__cell">모달·폼 검증 데모의 확인/취소, 드롭다운 트리거, 헤더의 테마 전환(<code>.icon-btn</code>)</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">언제 쓰나</th><td class="table__cell"><code>.btn</code>: 그 영역의 주 동작 하나 (확인, 승인)<br><code>.icon-btn</code>: 아이콘만으로 뜻이 통하는 도구 동작 (테마 전환, 닫기)</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">변형</th><td class="table__cell"><code>.btn--secondary</code>: 주 동작은 아니지만 눌러 볼 동작 (팝업 열기)<br><code>.btn--outline</code>: 취소처럼 물러나는 동작</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">피할 조합</th><td class="table__cell">채운 <code>.btn</code>을 한 영역에 둘 이상 나란히 두지 않는다. 주 동작이 어느 쪽인지 흐려진다<br>성격이 같은 버튼을 서로 다른 모양으로 두지 않는다. 주 동작 없이 나란히 오면 모두 <code>.btn--secondary</code>로 맞춘다<br>위험한 동작(삭제)이 생겨도 <code>--outline</code>의 색을 바꾸지 않고 <code>.btn--danger</code> modifier를 새로 만든다<br>다른 페이지로 이동하는 것은 버튼이 아니라 링크(<code>&lt;a&gt;</code>)로 만든다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">사용처</th><td class="table__cell">모달·폼 검증 데모의 확인/취소, 모달 데모의 팝업 열기(<code>.btn--secondary</code>), 드롭다운 트리거, 헤더의 테마 전환(<code>.icon-btn</code>)</td></tr>
   </tbody>
 </table>
 
@@ -241,8 +247,8 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 <button class="btn btn--outline" type="button">취소</button>
 <button class="btn" type="button">확인</button>
 
-<!-- 글자가 없으므로 aria-label로 이름을 붙임 -->
-<button class="icon-btn" type="button" aria-label="닫기">…</button>
+<!-- 안에는 아이콘 SVG만 넣음 -->
+<button class="icon-btn" type="button">…</button>
 ```
 
 다른 블록이 버튼 모양을 쓸 때는 `.btn`을 함께 붙이고, 달라지는 부분만 그 블록에서 덮어쓴다. 드롭다운 트리거는 `class="btn dropdown__trigger"`로 쓰고, 목록이 열렸을 때 아래 모서리를 펴는 것만 `.dropdown__trigger`에서 정했다.
@@ -259,7 +265,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
   <tbody>
     <tr class="table__row"><th class="table__head" scope="row">언제 쓰나</th><td class="table__cell">내용 묶음을 배경·테두리·모서리로 구분할 때. 박스는 이 세 가지만 담당한다</td></tr>
     <tr class="table__row"><th class="table__head" scope="row">변형</th><td class="table__cell"><code>.box--lg</code>: 목록의 대표 카드처럼 크고 눈에 띄는 묶음<br><code>.box--subtle</code>: 작은 항목이나 반복되는 목록처럼 한 단계 물러나는 묶음</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">padding</th><td class="table__cell">박스에는 넣지 않고 쓰는 블록이 정한다. 처음 적용한 네 자리 중 같은 값을 쓰는 곳이 한 곳뿐이었고, 카드는 미리보기를 끝까지 채우려고 0이 필요했다. 같은 값이 반복되는 자리가 늘면 그때 기본값을 다시 검토한다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">padding</th><td class="table__cell">박스에는 넣지 않고 쓰는 블록이 정한다</td></tr>
     <tr class="table__row"><th class="table__head" scope="row">피할 조합</th><td class="table__cell">박스 안에 박스를 넣지 않는다. 테두리가 겹치면 어느 묶음이 바깥인지 흐려지므로, 안쪽은 간격이나 구분선으로 나눈다<br>박스 모양을 블록에서 다시 선언하지 않는다. 마크업이면 <code>.box</code>를 조합하고, 컴포넌트 내부 요소면 <code>%box</code>를 extend한다</td></tr>
     <tr class="table__row"><th class="table__head" scope="row">사용처</th><td class="table__cell"><code>--lg</code>: 홈의 컴포넌트 카드, 케이스 스터디 카드<br><code>--subtle</code>: 연락처 항목, "다른 컴포넌트" 목록, 경력 요약 표<br><code>%box</code> extend: 아코디언 항목</td></tr>
   </tbody>
@@ -281,7 +287,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
     </tbody>
   </table>
   <table class="table box">
-    <thead>
+    <thead class="table__header">
       <tr class="table__row"><th class="table__head" scope="col">토큰</th><th class="table__head" scope="col">값</th><th class="table__head" scope="col">용도</th></tr>
     </thead>
     <tbody>
@@ -291,12 +297,28 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
   </table>
 </div>
 
+<div class="guide-preview guide-preview--narrow">
+  <div class="table-scroll box">
+    <table class="table table-scroll__table">
+      <thead class="table__header">
+        <tr class="table__row"><th class="table__head" scope="col">토큰</th><th class="table__head" scope="col">값</th><th class="table__head" scope="col">용도</th><th class="table__head" scope="col">쓰는 곳</th></tr>
+      </thead>
+      <tbody>
+        <tr class="table__row"><td class="table__cell">--radius-sm</td><td class="table__cell">작은 모서리</td><td class="table__cell">작은 요소</td><td class="table__cell">폼 입력, 탭, 드롭다운 목록</td></tr>
+        <tr class="table__row"><td class="table__cell">--radius-lg</td><td class="table__cell">큰 모서리</td><td class="table__cell">눈에 띄는 묶음</td><td class="table__cell">대표 카드, 모달</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <table class="guide-spec table table--row-head box box--subtle">
   <tbody>
     <tr class="table__row"><th class="table__head" scope="row">언제 쓰나</th><td class="table__cell">기본은 위쪽에 열 머리글이 있는 표. 여러 항목을 같은 기준으로 비교할 때</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">변형</th><td class="table__cell"><code>.table--row-head</code>: 첫 열이 행 머리글인 항목-값 표. 머리글 열 폭을 7em으로 고정해 값이 같은 위치에서 시작한다</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">바깥 모양</th><td class="table__cell">표는 간격·구분선·글자만 담당하고, 배경·테두리·모서리는 <code>.box</code>를 조합한다. 모서리가 적용되도록 <code>border-collapse: separate</code>를 쓴다</td></tr>
-    <tr class="table__row"><th class="table__head" scope="row">피할 조합</th><td class="table__cell"><code>--row-head</code>의 머리글에 긴 말을 넣지 않는다. 줄바꿈 없이 7em에 맞춘다<br>마크다운 본문의 표는 클래스를 붙일 수 없어 아직 이 스타일이 적용되지 않는다 (남은 과제)</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">변형</th><td class="table__cell"><code>.table--row-head</code>: 첫 열이 행 머리글인 표. 위쪽 머리글과 함께 쓸 수 있다<br><code>.table-scroll</code>: 열이 네 개 이상이라 좁은 화면에서 글자가 잘게 꺾이는 표. 표를 감싸면 640px보다 좁은 자리에서 표만 옆으로 넘긴다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">머리글 줄</th><td class="table__cell"><code>&lt;thead&gt;</code>에는 <code>.table__header</code>를 붙인다. 본문과 나뉘는 경계에 <code>--color-border-strong</code> 선이 들어간다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">바깥 모양</th><td class="table__cell">표는 간격·구분선·글자만 담당하고, 배경·테두리·모서리는 <code>.box</code>를 조합한다. 모서리가 적용되도록 <code>border-collapse: separate</code>를 쓴다. 가로 스크롤 표는 감싸는 <code>.table-scroll</code>에 <code>.box</code>를 붙인다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">열 너비</th><td class="table__cell">행 머리글이 모두 10자 이하면 줄바꿈 없이 한 줄로 둔다. 최소 7em이고, 가장 긴 제목에 맞춰 늘어난다<br>10자를 넘는 제목이 있으면 최소 14em을 확보하고, 넘치면 줄바꿈한다<br>위쪽 머리글은 너비를 정하지 않고 아래 내용에 맞춘다</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">피할 조합</th><td class="table__cell">10자를 넘는 행 머리글을 한 줄로 고정하지 않는다. 제목이 내용의 자리를 밀어낸다</td></tr>
     <tr class="table__row"><th class="table__head" scope="row">사용처</th><td class="table__cell">홈의 경력 요약 표, 이 가이드의 명세 표</td></tr>
   </tbody>
 </table>
@@ -310,13 +332,18 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
     </tr>
   </tbody>
 </table>
+
+<!-- 가로 스크롤 표: 박스는 감싸는 쪽에 -->
+<div class="table-scroll box">
+  <table class="table table-scroll__table">…</table>
+</div>
 ```
 
 ### 태그
 
 <div class="guide-preview">
   <ul class="tag-list">
-    <li class="tag-list__item">접근성</li>
+    <li class="tag-list__item">반응형</li>
     <li class="tag-list__item">GSAP</li>
     <li class="tag-list__item">SCSS</li>
   </ul>
@@ -333,7 +360,7 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 ```html
 <ul class="tag-list">
-  <li class="tag-list__item">접근성</li>
+  <li class="tag-list__item">반응형</li>
   <li class="tag-list__item">GSAP</li>
 </ul>
 ```
@@ -346,23 +373,23 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
   <div class="component-card box box--lg">
     <div class="component-card__body">
       <h4 class="component-card__title"><a class="component-card__link" href="/components/tabs/">탭</a></h4>
-      <p class="component-card__summary">role=tablist 등 ARIA, 키보드 화살표 순환, 슬라이딩 인디케이터</p>
+      <p class="component-card__summary">슬라이딩 인디케이터, 이벤트 위임/Map 캐싱, 다중 인스턴스 대응</p>
       <ul class="tag-list"><li class="tag-list__item">GSAP</li></ul>
     </div>
   </div>
 </div>
 
-<table class="guide-spec table box box--subtle">
-  <thead>
-    <tr class="table__row"><th class="table__head" scope="col">부분</th><th class="table__head" scope="col">가져온 곳</th><th class="table__head" scope="col">층</th></tr>
+<table class="guide-spec table table--row-head box box--subtle">
+  <thead class="table__header">
+    <tr class="table__row"><th class="table__head" scope="col">부분</th><th class="table__head" scope="col">가져온 곳</th><th class="table__head" scope="col">구분</th></tr>
   </thead>
   <tbody>
-    <tr class="table__row"><td class="table__cell">바깥 모양</td><td class="table__cell"><code>.box.box--lg</code></td><td class="table__cell">2층</td></tr>
-    <tr class="table__row"><td class="table__cell">카드 배치, 안쪽 여백</td><td class="table__cell"><code>.component-card</code>, <code>__body</code></td><td class="table__cell">3층</td></tr>
-    <tr class="table__row"><td class="table__cell">hover 때 떠오름</td><td class="table__cell"><code>%lift-on-hover</code> extend</td><td class="table__cell">3층</td></tr>
-    <tr class="table__row"><td class="table__cell">제목</td><td class="table__cell">글자 크기 md · 굵기 600 (카드·목록 항목 제목 기준)</td><td class="table__cell">3층</td></tr>
-    <tr class="table__row"><td class="table__cell">요약</td><td class="table__cell"><code>%text-summary</code> extend</td><td class="table__cell">3층</td></tr>
-    <tr class="table__row"><td class="table__cell">태그</td><td class="table__cell"><code>.tag-list</code></td><td class="table__cell">2층</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">바깥 모양</th><td class="table__cell"><code>.box.box--lg</code></td><td class="table__cell">컴포넌트</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">배치, 안쪽 여백</th><td class="table__cell"><code>.component-card</code>, <code>__body</code></td><td class="table__cell">사이트</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">hover 때 떠오름</th><td class="table__cell"><code>%lift-on-hover</code> extend</td><td class="table__cell">사이트</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">제목</th><td class="table__cell">글자 크기 md · 굵기 600 (카드·목록 항목 제목 기준)</td><td class="table__cell">사이트</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">요약</th><td class="table__cell"><code>%text-summary</code> extend</td><td class="table__cell">사이트</td></tr>
+    <tr class="table__row"><th class="table__head" scope="row">태그</th><td class="table__cell"><code>.tag-list</code></td><td class="table__cell">컴포넌트</td></tr>
   </tbody>
 </table>
 
@@ -391,13 +418,9 @@ CSS는 세 파일로 나뉘고, 불러오는 순서가 곧 우선순위다. 같�
 
 ## 공통 규칙
 
-### 포커스 표시
-
-키보드로 이동할 때만 보이도록 `:focus-visible`에 `%focus-ring`(accent 색 2px 실선 외곽선)을 extend한다. 버튼, 탭, 아코디언, 드롭다운, 슬라이더, 모달, 폼이 모두 같은 placeholder를 쓰고, 외곽선 규칙을 요소마다 새로 쓰지 않는다.
-
 ### hover 효과
 
-누를 수 있는 카드는 `%lift-on-hover`를 extend해 같은 방식으로 떠오른다(위로 4px, 그림자 md, 테두리 accent). 지금 네 곳(컴포넌트 카드, 연락처 항목, 케이스 스터디 카드, "다른 컴포넌트" 목록)이 같은 효과를 쓴다. 링크를 감싼 카드는 `:focus-within`으로, 링크 자체가 카드인 경우는 `:focus-visible`로 키보드 이동 때도 같은 효과를 준다.
+누를 수 있는 카드는 `%lift-on-hover`를 extend해 같은 방식으로 떠오른다(위로 4px, 그림자 md, 테두리 accent). 지금 네 곳(컴포넌트 카드, 연락처 항목, 케이스 스터디 카드, "다른 컴포넌트" 목록)이 같은 효과를 쓴다.
 
 ### 테마 전환
 

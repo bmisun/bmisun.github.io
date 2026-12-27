@@ -1,7 +1,8 @@
 ---
 title: 탭
-summary: role=tablist 등 ARIA, 키보드 화살표 순환, 슬라이딩 인디케이터
-tags: [GSAP]
+summary: 슬라이딩 인디케이터, 이벤트 위임/Map 캐싱, 다중 인스턴스 대응
+tags: [GSAP, Vue]
+vueDemo: tabs
 layout: layouts/components.njk
 ---
 
@@ -11,81 +12,42 @@ layout: layouts/components.njk
 
 ### 구현 과제
 
-1. `role="tablist"`/`"tab"`/`"tabpanel"`, `aria-selected`, `aria-controls`로 구성한 탭 마크업
-2. 방향키(←/→)로 탭 간 순환 이동
-3. 페이지에 탭 그룹이 여러 개 있을 수 있는 다중 인스턴스 대비
-4. 선택된 탭을 따라다니는 슬라이딩 인디케이터(GSAP)
-5. 이후 미니프로젝트에서 "패널 전환"뿐 아니라 "카테고리 필터"용으로도 재사용 가능한 구조
+1. 선택된 탭과 패널만 바꾸는 전환 구조
+2. 페이지에 탭 그룹이 여러 개 있을 수 있는 다중 인스턴스 대비
+3. 선택된 탭을 따라다니는 슬라이딩 인디케이터(GSAP)
 
 ## 구현 과정
 
 ### 상태 추적과 이벤트 처리
 
-탭마다 리스너를 따로 걸고 클릭할 때마다 전체를 순회하며 선택을 해제하는 구조는, 탭 개수가 늘어날수록 리스너 수와 순회 비용이 함께 늘어난다는 한계가 있다. 대신 `activeTab`/`activePanel` 두 변수로 "지금 선택된 것"을 직접 추적하는 방식을 택해, 전환 시 이 둘만 갱신하면 되도록 설계했다.
+탭마다 리스너를 따로 걸고 클릭할 때마다 전체를 순회하며 선택을 해제하는 구조는, 탭 개수가 늘어날수록 리스너 수와 순회 비용이 함께 늘어난다는 한계가 있다. 대신 `activeTab`/`activePanel` 두 변수로 "지금 선택된 것"을 직접 추적하는 방식을 택해, 전환 시 이 둘만 갱신하면 되게 했다. 아래는 핵심만 줄인 코드다.
 
 ```js
-let activeTab = tabEl.querySelector('[aria-selected="true"]');
-let activePanel = panels.get(activeTab);
-
 tabEl.addEventListener('click', (e) => {
   const tab = e.target.closest('.tabs__tab');
-  if (!tab) return;
-  if (tab.getAttribute('aria-selected') !== 'true') {
-    activeTab.setAttribute('aria-selected', 'false');
-    activePanel.hidden = true;
-    activeTab = tab;
-    tab.setAttribute('aria-selected', 'true');
-    activePanel = panels.get(activeTab);
-    activePanel.hidden = false;
-    moveIndicator(tab);
-  }
+  if (!tab || tab === activeTab) return;
+
+  activePanel.hidden = true;
+  activeTab = tab;
+  activePanel = panels.get(activeTab);
+  activePanel.hidden = false;
+  moveIndicator(tab);
 });
 ```
 
-클릭 이벤트는 탭마다 걸지 않고 탭 그룹의 루트 요소(`tabEl`) 하나에 위임했다(`closest('.tabs__tab')`로 판별해, 아이콘 등 자식 요소를 클릭해도 탭을 정확히 찾도록). 탭→패널 관계는 `Map`(`panels`)으로 캐싱해 매번 `getElementById`를 다시 호출하지 않게 했고, 방향키 리스너도 같은 방식으로 `tabEl` 하나에 위임하면서 `e.preventDefault()`를 추가해 화살표 키가 페이지 스크롤을 일으키지 않도록 막았다.
-
-```js
-tabEl.addEventListener('keydown', (e) => {
-  const tab = e.target.closest('.tabs__tab');
-  if (!tab) return;
-  const idx = tabs.indexOf(tab);
-  const nextIdx = (idx + 1) % tabs.length;
-  const prevIdx = (idx - 1 + tabs.length) % tabs.length;
-  if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    tabs[nextIdx].focus();
-    tabs[nextIdx].click();
-  } else if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    tabs[prevIdx].focus();
-    tabs[prevIdx].click();
-  }
-});
-```
-
-### 순환 이동
-
-방향키 이동은 배열 인덱스와 나머지 연산으로 구현했다.
-
-```js
-const nextIdx = (idx + 1) % tabs.length;
-const prevIdx = (idx - 1 + tabs.length) % tabs.length;
-```
-
-`nextElementSibling` 같은 DOM 형제 탐색은 마지막 탭에서 다음 형제가 `null`이 되어버려 순환(마지막→처음, 처음→마지막)이라는 요구사항과 맞지 않는다고 판단해 처음부터 배열 기반으로 설계했다. `idx - 1`이 음수가 될 수 있어 `+ tabs.length`로 보정하는 것도 함께 반영했다. 이 순환 인덱스 패턴은 이후 드롭다운의 옵션 이동에도 동일하게 적용했다.
+클릭 이벤트는 탭마다 걸지 않고 탭 그룹의 루트 요소(`tabEl`) 하나에 위임했다(`closest('.tabs__tab')`로 판별해, 아이콘 등 자식 요소를 클릭해도 탭을 정확히 찾도록). 탭→패널 관계는 `Map`(`panels`)으로 캐싱해 매번 `getElementById`를 다시 호출하지 않게 했다.
 
 ### 다중 인스턴스 대응
 
-전체 로직을 `setupTab(tabEl)` 함수로 감싸, 탭 그룹마다 독립된 `activeTab`/`activePanel`을 클로저로 갖도록 설계했다. 페이지에 탭 그룹 두 개를 나란히 둬도 서로 간섭 없이 동작한다.
+전체 로직을 `setupTab(tabEl)` 함수로 감싸, 탭 그룹마다 독립된 `activeTab`/`activePanel`을 클로저로 갖게 했다. 페이지에 탭 그룹 두 개를 나란히 둬도 서로 간섭 없이 동작한다.
 
 ### GSAP 슬라이딩 인디케이터
 
-선택된 탭을 따라 움직이는 밑줄 인디케이터를 GSAP으로 구현했다. 인디케이터 엘리먼트는 마크업에 미리 넣지 않고 JS로 동적 생성했으며(`aria-hidden="true"`로 스크린리더에서 제외), 초기 위치는 `gsap.set`으로 애니메이션 없이 즉시 배치하고 탭 전환 시에만 `gsap.to`로 `x`/`width`를 탭의 `offsetLeft`/`offsetWidth`에 맞춰 이동시켰다. 페이지가 처음 로드될 때 인디케이터가 왼쪽 끝에서 슬라이드해 들어오는 어색한 움직임을 피하기 위한 구분이다.
+선택된 탭을 따라 움직이는 밑줄 인디케이터를 GSAP으로 구현했다. 인디케이터 엘리먼트는 마크업에 미리 넣지 않고 JS로 동적 생성했으며, 초기 위치는 `gsap.set`으로 애니메이션 없이 즉시 배치하고 탭 전환 시에만 `gsap.to`로 `x`/`width`를 탭의 `offsetLeft`/`offsetWidth`에 맞춰 이동시켰다. 페이지가 처음 로드될 때 인디케이터가 왼쪽 끝에서 슬라이드해 들어오는 어색한 움직임을 피하기 위한 구분이다.
 
 ```js
 const indicator = document.createElement('div');
 indicator.className = 'tabs__indicator';
-indicator.setAttribute('aria-hidden', 'true');
 tabList.appendChild(indicator);
 
 gsap.set(indicator, { x: activeTab.offsetLeft, width: activeTab.offsetWidth }); // 초기 위치는 애니메이션 없이
@@ -101,9 +63,7 @@ function moveIndicator(tab) {
 
 ```js
 function selectTab(tab) {
-  if (tab.getAttribute('aria-selected') === 'true') return;
-  activeTab.setAttribute('aria-selected', 'false');
-  tab.setAttribute('aria-selected', 'true');
+  if (tab === activeTab) return;
   activeTab = tab;
   onSelect(tab); // 패널을 바꿀지, 목록을 필터링할지는 호출하는 쪽이 결정
 }
@@ -119,12 +79,49 @@ export function setupTabs(selector) {
 }
 ```
 
-`data-tab-mode` 속성으로 같은 탭 컴포넌트를 마크업 레벨에서 두 가지 용도로 구분해 쓸 수 있게 됐다. 탭 컴포넌트는 처음부터 범용으로 설계하지 않고, 실제 두 번째 사용처가 생겼을 때 콜백 구조로 리팩토링했다 — 필요해지기 전에 미리 일반화하지 않는다는 원칙을 지킨 결과다.
+`data-tab-mode` 속성으로 같은 탭 컴포넌트를 마크업 레벨에서 두 가지 용도로 구분해 쓸 수 있게 됐다. 처음에는 패널 전환만 만들었고, 카테고리 필터로도 쓸 일이 생겼을 때 콜백을 받도록 바꿨다.
+
+## Vue로 옮기기
+
+같은 탭을 Vue 3 컴포넌트로 다시 만들었다. BEM 클래스와 SCSS는 그대로 쓰고, 화면을 바꾸는 방식만 달라졌다.
+
+### 선택값 하나로 화면 바꾸기
+
+바닐라 버전은 탭을 클릭할 때 이전 패널을 숨기고 새 패널을 보여 주는 코드를 직접 실행한다. Vue 버전은 선택값(`selected`)만 바꾸고, 어떤 패널을 보여 줄지는 템플릿에 적어 둔다.
+
+```html
+<div
+  v-for="tab in tabs"
+  :key="tab.id"
+  class="tabs__panel"
+  :hidden="tab.id !== selected"
+>
+  <slot :name="tab.id" />
+</div>
+```
+
+탭 목록과 선택값은 부모가 props로 내려 주고, 탭을 클릭하면 `emit`으로 부모에게 알린다. 패널 내용은 slot으로 받아서, 탭 컴포넌트를 고치지 않고도 내용을 바꿔 쓸 수 있다.
+
+### 인디케이터 이동
+
+GSAP은 실제 요소의 위치와 너비가 필요해서, 화면이 만들어진 뒤 실행되는 `onMounted`에서 처음 위치를 잡았다. 이후에는 `watch`로 선택값이 바뀔 때마다 이동시킨다.
+
+```js
+onMounted(() => {
+  gsap.set(indicatorEl.value, getPosition());
+});
+
+watch(() => props.selected, () => {
+  gsap.to(indicatorEl.value, { ...getPosition(), duration: 0.3, ease: 'power2.out' });
+});
+```
+
+### 옮기면서 고친 점
+
+같은 스타일인데 Vue 버전에서만 탭 버튼이 서로 붙어 보였다. 기존 간격은 HTML 줄바꿈이 만든 공백이었고, `v-for`로 만든 버튼 사이에는 그 공백이 없었다. 버튼 간격을 `display: flex`와 `gap`으로 정해 두 버전이 같은 간격으로 보이게 했다.
 
 ## 결과
 
-- `role`·`aria-selected`·`aria-controls` 기반의 접근성 구조와 방향키(←/→) 순환 이동
-- 남은 과제: WAI-ARIA APG 탭 패턴은 비활성 탭에 `tabindex="-1"`(roving tabindex)을 두고 Home/End(선택 사항)로 처음·끝 탭에 이동하게 하는데, 현재는 모든 탭 버튼이 Tab 키 정지점이고 Home/End는 지원하지 않는다
-- 이벤트 위임 + `Map` 캐싱 + `setupTab()` 클로저로 다중 인스턴스 대비
-- GSAP 슬라이딩 인디케이터로 선택 상태를 시각적으로 강화
-- 미니프로젝트에서는 콜백(`onSelect`) 기반 구조로 "패널 전환"과 "카테고리 필터"라는 서로 다른 용도에 같은 탭 컴포넌트를 재사용
+- 탭 개수와 상관없이 이전 탭과 새 탭만 갱신
+- 미니프로젝트에서는 같은 탭을 패널 전환과 카테고리 필터에 함께 사용
+- Vue 버전에서도 같은 마크업 구조와 SCSS를 사용

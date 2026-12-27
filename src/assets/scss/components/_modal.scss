@@ -52,9 +52,16 @@
     height: 2em;
     border: none;
     border-radius: 50%;
-    background: var(--color-bg-subtle);
+    background: transparent;
     color: var(--color-text-muted);
     font-weight: bold;
+    transition: var(--transition-theme);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-bg-hover);
+      color: var(--color-text);
+    }
   }
 
   &__body {
@@ -65,6 +72,12 @@
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     text-align: left;
+
+    // 제목과 버튼은 그대로 두고 본문만 스크롤
+    &--scroll {
+      max-height: min(50vh, 280px);
+      overflow-y: auto;
+    }
 
     & form {
       display: flex;
@@ -89,8 +102,37 @@
     gap: var(--space-2);
   }
 
+  // Vue 버전: 열려 있을 때만 요소가 만들어지고, 움직임은 Transition이 붙이는 클래스로 처리
+  &.is-open {
+    display: flex;
+
+    .modal__title {
+      margin: 0;
+    }
+
+    .modal__close {
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  }
+
+  &.is-animating,
+  &.is-animating &__dialog {
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  &.is-closed {
+    opacity: 0;
+  }
+
+  &.is-closed &__dialog {
+    transform: translateY(20px) scale(0.95);
+  }
+
   &--static {
     position: static;
+    z-index: auto; // flex 자식이면 position: static이어도 z-index가 적용되어 헤더를 덮으므로 되돌림
     display: flex;
     background: none;
   }

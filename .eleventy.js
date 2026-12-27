@@ -3,6 +3,9 @@ const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets");
 
+  // .gitignore에 있는 빌드 결과물(css, js/vue)도 npm run dev에서 변경을 감지해 바로 반영
+  eleventyConfig.setUseGitIgnore(false);
+
   // Nunjucks에 date 필터가 없어서 현재 연도는 전역 데이터로 제공
   eleventyConfig.addGlobalData("currentYear", () => new Date().getFullYear());
 

@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupAccordionMultiple(".career");
   setupAccordionSingle(".component-demo__group--single");
   setupAccordionMultiple(".component-demo__group--multiple");
-  setupTabs();
+  setupTabs(".tabs:not([data-vue])"); // Vue 탭은 자체적으로 동작하므로 제외
   setupModal();
   setupDropdown();
   setupSlider();
@@ -129,8 +129,6 @@ function setupThemeToggle() {
   });
 }
 
-const HERO_HIGHLIGHT_WORDS = ["다양한", "깊은"];
-
 function setupHeroIntro() {
   const titleEl = document.querySelector("[data-hero-title]");
   const subtitleEl = document.querySelector("[data-hero-subtitle]");
@@ -138,29 +136,15 @@ function setupHeroIntro() {
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 글로우 오버레이(background-clip: text)는 브라우저 렌더링 문제로 제외, 글자 정착 효과만 사용
   const words = titleEl.textContent.trim().split(/\s+/);
   titleEl.innerHTML = words
-    .map((w) => {
-      if (!HERO_HIGHLIGHT_WORDS.includes(w)) {
-        return `<span class="word"><span>${w}</span></span>`;
-      }
-      const letters = [...w].map((ch) => `<span class="hero__hl-letter">${ch}</span>`).join("");
-      return `<span class="word"><span>${letters}</span></span>`;
-    })
+    .map((w) => `<span class="word"><span>${w}</span></span>`)
     .join(" ");
 
   if (typeof gsap === "undefined" || prefersReducedMotion) return;
 
   const inners = titleEl.querySelectorAll(".word > span");
-  const highlightLetters = titleEl.querySelectorAll(".hero__hl-letter");
   gsap.set(inners, { yPercent: 110 });
-  gsap.set(highlightLetters, {
-    rotate: () => gsap.utils.random(-10, 10),
-    x: () => gsap.utils.random(-4, 4),
-    y: () => gsap.utils.random(-2, 6),
-    filter: "blur(3px)",
-  });
   if (subtitleEl) gsap.set(subtitleEl, { opacity: 0, y: 12 });
 
   const tl = gsap.timeline({ delay: 0.15 });
@@ -170,19 +154,6 @@ function setupHeroIntro() {
     ease: "power3.out",
     stagger: 0.06,
   });
-  tl.to(
-    highlightLetters,
-    {
-      rotate: 0,
-      x: 0,
-      y: 0,
-      filter: "blur(0px)",
-      duration: 0.5,
-      ease: "power2.out",
-      stagger: 0.03,
-    },
-    "-=0.15"
-  );
   if (subtitleEl) {
     tl.to(
       subtitleEl,

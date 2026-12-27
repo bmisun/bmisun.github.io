@@ -15,6 +15,9 @@
 
   &__list {
     position: relative;
+    display: flex; // 버튼 간격을 HTML 줄바꿈 공백에 맡기지 않도록 gap으로 지정 (Vue는 이 공백을 없앰)
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
 
   &__tab {

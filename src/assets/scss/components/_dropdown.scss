@@ -58,7 +58,7 @@
     transition: background 0.2s;
 
     &:hover {
-      background: var(--color-bg-subtle);
+      background: var(--color-bg-hover);
     }
 
     &[aria-selected="true"]::after {

@@ -1,8 +1,7 @@
 // 네이밍: BEM (.block__element--modifier). 뼈대 블록은 app- 접두사, 재사용 컴포넌트는 접두사 없음
 // 다크모드: 토큰 전환 + [data-theme], 색상 전환은 CSS transition (GSAP은 transform/opacity만)
 // 공유 스타일: 값이 같고 이름만 봐도 관계가 보이면 %placeholder + @extend, 값이 갈리거나 파라미터가 필요하면 mixin
-// 주석: 코드로 알 수 없는 "왜"와 기준만 남김. 죽은 코드와 이력은 남기지 않음
-// 3층: 사이트 전용 레이아웃·블록. 토큰·리셋은 base.scss, 재사용 컴포넌트는 component.scss
+// 사이트: 전용 레이아웃·블록. 토큰·리셋은 base.scss, 재사용 컴포넌트는 component.scss
 
 // ---------- layout ----------
 .app {
@@ -39,7 +38,7 @@
 
       &:hover,
       &:focus-visible {
-        background: var(--color-bg-subtle);
+        background: var(--color-bg-hover);
       }
     }
   }
@@ -238,11 +237,6 @@
         will-change: transform;
       }
     }
-  }
-
-  &__hl-letter {
-    display: inline-block;
-    will-change: transform, filter;
   }
 
   &__subtitle {
@@ -665,7 +659,7 @@
 }
 
 // ---------- career ----------
-// 타임라인 형태는 프리랜서 이력(계약 겹침 등)과 안 맞아 채택하지 않음. 세 그룹 모두 같은 아코디언 재사용
+// 세 그룹 모두 같은 아코디언 재사용
 .career {
   margin-top: var(--space-16);
   padding-top: var(--space-12);

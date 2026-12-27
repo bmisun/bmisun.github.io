@@ -22,6 +22,12 @@
   font-weight: 600;
 }
 
+.component-demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .component-demo--modal {
   padding: var(--space-6) 0;
 
@@ -42,14 +48,6 @@
     align-items: center;
     gap: var(--space-4);
     text-align: center;
-  }
-
-  .component-demo__desc {
-    margin: 0;
-    max-width: 32em;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    line-height: 1.5;
   }
 
   .modal__actions {

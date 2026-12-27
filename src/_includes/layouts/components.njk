@@ -2,7 +2,6 @@
 layout: layouts/base.njk
 extraStyles: demo-components.css
 ---
-{# 레이아웃 체이닝(front matter의 layout 키) 사용. {% extends %}는 base.njk에 매칭되는 block이 없어서 동작하지 않았음 #}
 <article class="content-view component">
   <p class="content-view__back"><a href="/#components">← 컴포넌트 목록</a></p>
 
@@ -22,6 +21,15 @@ extraStyles: demo-components.css
       {% include "demos/" + page.fileSlug + ".njk" %}
     </div>
   </div>
+
+  {# front matter에 vueDemo가 있는 페이지만 Vue 버전 데모와 빌드 파일을 불러옴 #}
+  {% if vueDemo %}
+  <div class="component__demo">
+    <p class="component__demo-label">Vue 버전 · 같은 스타일, Vue 3 컴포넌트로 구현</p>
+    <div class="component-demo" id="vue-{{ vueDemo }}"></div>
+  </div>
+  <script type="module" src="/assets/js/vue/{{ vueDemo }}.js"></script>
+  {% endif %}
 
   <div class="content-view__layout">
     <div class="content-view__body">

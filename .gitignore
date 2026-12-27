@@ -5,3 +5,9 @@ _site/
 # Sass 컴파일 결과물 — src/assets/scss/*.scss가 원본이고, 이 파일들은
 # npm run build/dev 때마다 새로 생성된다.
 src/assets/css/*.css
+
+# Vue 빌드 결과물 — src/vue/가 원본
+src/assets/js/vue/
+
+# 로컬 확인용 테스트 페이지. 커밋하지 않아 배포되지 않음
+src/test/
