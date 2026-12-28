@@ -1,7 +1,5 @@
 // 아코디언
 
-// single / multiple을 기본·예외 구분 없이 이름으로 나란히 둠 (Radix UI 등의 표기 따름)
-
 function collectEntries(containerEl) {
   const entries = new Map();
   containerEl.querySelectorAll(".accordion__item").forEach((item) => {

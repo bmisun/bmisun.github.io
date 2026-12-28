@@ -11,7 +11,7 @@ layout: layouts/components.njk
 
 ### 구현 과제
 
-1. 필드를 벗어날 때(blur) 검증하되, 너무 즉각적인 에러 표시로 사용자를 불안하게 만들지 않을 것
+1. 필드를 벗어날 때(blur) 검증하되, 아직 쓰지 않은 필드는 제출할 때 검증하고, 너무 즉각적인 에러 표시로 사용자를 불안하게 만들지 않을 것
 2. 한 번 검증(touched)된 필드는 이후 타이핑마다 실시간 재검증
 3. 필드가 늘어나도(이름/이메일/아이디/비밀번호/비밀번호 확인/자기소개 등) 매번 손으로 등록하지 않아도 되는 구조
 4. 비밀번호 확인처럼 다른 필드 값과 비교해야 하는 크로스필드 검증
@@ -26,11 +26,11 @@ layout: layouts/components.njk
 
 ### 필드별 재사용 구조
 
-필드마다 독립된 `isValid`/`hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 검증·재검증·초기화 함수와 `input`을 담은 객체(`{ forceValidate, revalidate, reset, input }`)를 반환하는 클로저로 만들었다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
+필드마다 독립된 `hasBeenValidated`가 필요해, `setupFieldValidation({ input, errorEl, validate, ... })`이 검증·재검증·초기화 함수와 `input`을 담은 객체(`{ forceValidate, revalidate, reset, input }`)를 반환하는 클로저로 만들었다. 반환된 `forceValidate`는 자신을 만든 함수 스코프 안의 `input`/`errorEl`을 계속 참조할 수 있다는 클로저의 특성을 활용한 구조다.
 
 ### HTML5 내장 검증과 커스텀 규칙의 경계
 
-`required`/`minlength`/`type="email"`처럼 "존재 여부·길이"로 표현 가능한 규칙은 HTML 속성에 위임하고, "영문 시작+숫자 조합", "8자 이상+특수문자 포함" 같은 구성 규칙은 정규식 기반 커스텀 `validate` 함수로 처리하는 하이브리드 구조로 정리했다. 정규식은 반드시 `.test(input.value)` 형태로 호출해 boolean 결과를 반환하도록 작성했다. 정규식 객체 자체는 항상 truthy이므로, 이 부분을 놓치면 검증이 사실상 무력화된다.
+`required`/`minlength`/`type="email"`처럼 "존재 여부·길이"로 표현 가능한 규칙은 HTML 속성에 위임하고, "영문으로 시작하는 영문·숫자 4~12자", "8자 이상+특수문자 포함" 같은 구성 규칙은 정규식 기반 커스텀 `validate` 함수로 처리하는 하이브리드 구조로 정리했다. 정규식은 반드시 `.test(input.value)` 형태로 호출해 boolean 결과를 반환하도록 작성했다. 정규식 객체 자체는 항상 truthy이므로, 이 부분을 놓치면 검증이 사실상 무력화된다.
 
 ### 필드 자동 수집
 
@@ -38,15 +38,17 @@ layout: layouts/components.njk
 
 ### 크로스필드 검증
 
-`userPWconfirm`의 `validate`는 `userPW` 값과 비교하도록 구성했다. 두 필드가 모두 빈 값일 때 `'' === ''`로 "일치함"이 되지 않도록 `input.value.length > 0` 조건을 함께 걸었다.
+`userPWconfirm`의 `validate`는 `userPW` 값과 비교한다. 비밀번호가 형식에 맞기 전에는 `isReady`가 `false`라서 확인 필드에 아무 표시도 하지 않는다. 형식이 틀린 비밀번호 옆에 "일치합니다"가 성공으로 보이지 않게 하기 위해서다.
 
 ```js
-const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value === userPW.value;
+userPWconfirm: {
+  dependsOn: "userPW",
+  isReady: () => isValidPassword(passwordEl.value),
+  validate: (input) => input.value === passwordEl.value,
+}
 ```
 
-확인 규칙에는 `dependsOn: "userPW"`를 지정해, 확인 필드를 이미 검증한 뒤 원본 비밀번호를 바꾸면 일치 여부를 다시 판정한다. "취소"(`reset`)를 누르면 입력값과 함께 검증 메시지·테두리·touched 상태도 초기화한다.
-
-비밀번호 형식과 두 비밀번호의 일치 여부는 서로 다른 조건이라 따로 표시했다.
+`dependsOn`으로 연결해 두었기 때문에, 확인 필드를 이미 검증한 뒤 원본 비밀번호를 바꾸면 확인 필드도 다시 판정한다. "취소"(`reset`)를 누르면 입력값과 함께 검증 메시지·테두리·touched 상태도 초기화한다.
 
 ### 여러 폭의 컨테이너에 들어가는 레이아웃
 
@@ -62,8 +64,10 @@ const validate = () => userPWconfirm.value.length > 0 && userPWconfirm.value ===
 
 제출 시 전체 필드를 재검증해 첫 에러 필드로 이동한다. 배열 인덱스 조회 결과가 `0`(첫 필드 실패)이거나 `-1`(모두 통과)일 수 있다는 점을 고려해, `if(failIndex)`처럼 값 자체의 참/거짓을 판단하지 않고 `failIndex !== -1`로 명시적으로 비교했다. `0`은 falsy, `-1`은 truthy라 값 자체로 판단하면 뜻이 반대로 뒤집히기 때문이다.
 
+모든 필드가 통과하면 입력값을 비우고 완료 문구(`completeMessage`)를 보여 준다. 이 옵션을 넘기지 않은 폼은 원래대로 전송된다.
+
 ## 결과
 
 - 필드를 추가할 때 마크업에 에러 메시지 요소만 연결하면 검증 대상에 포함됨
-- 처음에는 필드를 벗어날 때, 그다음부터는 입력할 때마다 검증
+- 처음에는 필드를 벗어날 때, 그다음부터는 입력할 때마다 검증. 쓰지 않은 필드는 제출할 때 검증
 - 넓은 데모 박스와 좁은 모달에서 같은 폼을 그대로 사용

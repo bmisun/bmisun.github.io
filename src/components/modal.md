@@ -39,9 +39,9 @@ tl.to(target, { opacity: 1, duration: 0.2 }).to(
 );
 ```
 
-### 숨김 처리 방식의 트레이드오프
+### 숨김 처리
 
-모달을 숨길 때 `display:none` 대신 `opacity + visibility`를 쓰면 CSS 트랜지션이 가능해지는 대신, 요소가 렌더 트리에 남아 레이아웃 계산 대상이 된다는 점을 함께 검토했다. 현재 구현은 `display:none`을 유지하고, 열 때는 `display: flex`로 바꾼 뒤 GSAP으로, 닫을 때는 GSAP 타임라인이 끝나는 시점(`onComplete`)에 `display: none`으로 되돌리는 방식이다. 그래서 숨겨진 모달은 렌더 트리에서 완전히 빠진다. 모달 오버레이는 `position: fixed`로 문서 흐름에서 이미 빠져 있어 `opacity + visibility` 방식도 레이아웃 영향은 없었겠지만, 숨김 상태를 `display` 하나로 일관되게 관리하는 쪽이 단순하다고 판단했다.
+열 때는 `display: flex`로 바꾼 뒤 움직이고, 닫을 때는 움직임이 끝난 뒤(`onComplete`) `display: none`으로 바꾼다. 숨김 상태를 `display` 하나로 관리해 단순하다.
 
 ### z-index:auto와 DOM 순서: 목차 위에 모달이 뜨지 않던 버그
 

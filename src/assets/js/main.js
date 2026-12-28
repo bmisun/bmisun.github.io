@@ -6,6 +6,8 @@ import { setupDropdown } from "./components/dropdown.js";
 import { setupSlider } from "./components/slider.js";
 import { setupFormValidation } from "./components/form-validation.js";
 
+const FORM_COMPLETE_MESSAGE = "입력이 모두 확인되었습니다. 데모라서 실제로 전송되지는 않습니다.";
+
 (function () {
   // 즉시실행함수로 감쌈: 개발 서버 라이브 리로드가 스크립트를 재주입하면
   // const 중복 선언과 ScrollTrigger 리셋 문제가 생김
@@ -25,64 +27,53 @@ document.addEventListener("DOMContentLoaded", () => {
   setupModal();
   setupDropdown();
   setupSlider();
-  setupFormValidation("#signup-form", {
-    userID: {
-      validate: (input) => /^[a-zA-Z][a-zA-Z0-9]{3,11}$/.test(input.value),
-      errorMessage: "올바른 아이디 형식이 아닙니다.",
-      successMessage: "올바른 아이디 형식입니다.",
-    },
-    userPW: {
-      validate: (input) =>
-        /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(input.value),
-      errorMessage: "올바른 비밀번호 형식이 아닙니다.",
-      successMessage: "올바른 비밀번호 형식입니다.",
-    },
-    name: {
-      validate: (input) => /^[가-힣]{2,10}$/.test(input.value),
-      errorMessage: "올바른 이름 형식이 아닙니다.",
-      successMessage: "올바른 이름 형식입니다.",
-    },
-    userPWconfirm: {
-      dependsOn: "userPW",
-      validate: (input) =>
-        input.value.length > 0 && input.value === document.getElementById("userPW").value,
-      errorMessage: "비밀번호가 일치하지 않습니다.",
-      successMessage: "비밀번호가 일치합니다.",
-    },
-  });
-  // 모달 안 폼은 id에 -modal 접미사가 붙으므로 규칙 키도 접미사로 다시 전달
-  // (호출부가 둘뿐이라 공통 객체로 추상화하지 않음)
-  setupFormValidation("#signup-form-modal", {
-    "userID-modal": {
-      validate: (input) => /^[a-zA-Z][a-zA-Z0-9]{3,11}$/.test(input.value),
-      errorMessage: "올바른 아이디 형식이 아닙니다.",
-      successMessage: "올바른 아이디 형식입니다.",
-    },
-    "userPW-modal": {
-      validate: (input) =>
-        /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(input.value),
-      errorMessage: "올바른 비밀번호 형식이 아닙니다.",
-      successMessage: "올바른 비밀번호 형식입니다.",
-    },
-    "name-modal": {
-      validate: (input) => /^[가-힣]{2,10}$/.test(input.value),
-      errorMessage: "올바른 이름 형식이 아닙니다.",
-      successMessage: "올바른 이름 형식입니다.",
-    },
-    "userPWconfirm-modal": {
-      dependsOn: "userPW-modal",
-      validate: (input) =>
-        input.value.length > 0 &&
-        input.value === document.getElementById("userPW-modal").value,
-      errorMessage: "비밀번호가 일치하지 않습니다.",
-      successMessage: "비밀번호가 일치합니다.",
-    },
+  setupFormValidation("#signup-form", getSignupRules(), { completeMessage: FORM_COMPLETE_MESSAGE });
+  setupFormValidation("#signup-form-modal", getSignupRules("-modal"), {
+    completeMessage: FORM_COMPLETE_MESSAGE,
   });
 
   setupScrollReveal();
   setupHashScrollFix();
   setupContentToc();
 });
+
+// 회원가입 폼 규칙. 모달 안 폼은 id 뒤에 붙는 접미사를 넘김
+function getSignupRules(suffix = "") {
+  const passwordEl = document.getElementById(`userPW${suffix}`);
+  const isValidPassword = (value) =>
+    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(value);
+
+  return {
+    [`name${suffix}`]: {
+      validate: (input) => /^[가-힣]{2,10}$/.test(input.value),
+      errorMessage: "한글 2~10자로 입력해 주세요.",
+      successMessage: "올바른 이름 형식입니다.",
+    },
+    [`email${suffix}`]: {
+      errorMessage: "이메일 형식으로 입력해 주세요. 예: name@example.com",
+    },
+    [`userID${suffix}`]: {
+      validate: (input) => /^[a-zA-Z][a-zA-Z0-9]{3,11}$/.test(input.value),
+      errorMessage: "영문으로 시작하는 영문·숫자 4~12자로 입력해 주세요.",
+      successMessage: "올바른 아이디 형식입니다.",
+    },
+    [`userPW${suffix}`]: {
+      validate: (input) => isValidPassword(input.value),
+      errorMessage: "영문·숫자·특수문자(!@#$%^&*)를 모두 넣어 8자 이상 입력해 주세요.",
+      successMessage: "올바른 비밀번호 형식입니다.",
+    },
+    [`userPWconfirm${suffix}`]: {
+      dependsOn: `userPW${suffix}`,
+      isReady: () => isValidPassword(passwordEl.value),
+      validate: (input) => input.value === passwordEl.value,
+      errorMessage: "비밀번호가 일치하지 않습니다.",
+      successMessage: "비밀번호가 일치합니다.",
+    },
+    [`bio${suffix}`]: {
+      errorMessage: "5자 이상 100자 이하로 입력해 주세요.",
+    },
+  };
+}
 
 // sticky 헤더 실측 높이를 --header-height로 전달 (모바일/데스크톱 패딩이 달라 고정값 불가)
 function setupHeaderOffset() {
@@ -210,8 +201,7 @@ function setupScrollReveal() {
     });
   });
 
-  // 경력 항목은 제목 포함 stagger로 한 흐름처럼 등장
-  // (개별 delay 누적은 로딩 실패처럼 보이고, 한 번에 표시는 어색해서)
+  // 경력 항목은 제목부터 차례로 등장
   const REVEAL_START = "top 100%";
 
   const groups = document.querySelectorAll(".career__group");
@@ -253,7 +243,7 @@ function setupScrollReveal() {
   }
 }
 
-// 목차는 markdown-it 플러그인 없이 클라이언트에서 h2/h3로 생성 (의존성을 늘리지 않으려는 선택)
+// 본문의 h2/h3로 목차를 만듦
 function setupContentToc() {
   const toc = document.querySelector(".content-view__toc");
   const body = document.querySelector(".content-view__body");

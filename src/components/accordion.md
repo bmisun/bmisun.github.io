@@ -33,11 +33,11 @@ FAQ 목록처럼 여러 항목을 여닫는 아코디언 제작. 항목이 여�
 }
 ```
 
-이 방식에서는 grid item의 기본 `min-height: auto` 때문에 콘텐츠가 있으면 트랙이 `0fr`이어도 완전히 줄어들지 못해 접힌 상태에서 내용이 살짝 잘려 보이는 문제가 있었다. `panel-inner`에 `min-height: 0`을 명시해 해결했다. 패널 하단 여백도 `panel-inner` 자신에 `padding-bottom`을 주면 접혀도 grid item 자신의 padding은 항상 그만큼 남아버리는 문제가 있어, 마지막 자식 요소(`& > *:last-child`) 쪽으로 옮겨서 접힌 상태에서는 여백까지 완전히 사라지도록 정리했다.
+grid item은 기본값인 `min-height: auto` 때문에 트랙이 `0fr`이어도 내용 높이보다 작아지지 않는다. `panel-inner`에 `overflow: hidden`을 주면 이 최소 높이가 0이 되어 끝까지 접히고, 넘치는 내용도 가려진다. 패널 하단 여백도 `panel-inner` 자신에 `padding-bottom`을 주면 접혀도 grid item 자신의 padding은 항상 그만큼 남아버리는 문제가 있어, 마지막 자식 요소(`& > *:last-child`) 쪽으로 옮겨서 접힌 상태에서는 여백까지 완전히 사라지도록 정리했다.
 
 ### 두 가지 오픈 모드: single과 multiple
 
-`collectEntries`/`setExpanded`라는 공통 로직 위에 `setupAccordionSingle`(그룹 안에서 하나를 열면 기존 항목이 자동으로 닫힘)과 `setupAccordionMultiple`(항목마다 독립적으로 열리고 닫힘) 두 함수를 나란히 뒀다. 두 함수는 "다른 패널을 닫을지 말지"만 다르고 나머지(트리거↔패널 매핑, 이벤트 위임, 클래스 토글)는 완전히 동일해, 이 공통 부분을 먼저 함수로 뽑아낸 뒤 그 위에 두 진입점을 얹는 구조로 정리했다. 어느 한쪽을 "기본"으로 두고 다른 쪽을 예외로 취급하지 않고, Radix UI·Syncfusion 등이 쓰는 single/multiple 표기를 그대로 이름에 반영했다.
+`collectEntries`/`setExpanded`라는 공통 로직 위에 `setupAccordionSingle`(그룹 안에서 하나를 열면 기존 항목이 자동으로 닫힘)과 `setupAccordionMultiple`(항목마다 독립적으로 열리고 닫힘) 두 함수를 나란히 뒀다. 두 함수는 "다른 패널을 닫을지 말지"만 다르고 나머지(트리거↔패널 매핑, 이벤트 위임, 클래스 토글)는 완전히 동일해, 이 공통 부분을 먼저 함수로 뽑아낸 뒤 그 위에 두 진입점을 얹는 구조로 정리했다. 동작이 드러나도록 이름을 single과 multiple로 나눴다.
 
 ### 프로그레시브 인핸스먼트: 초기 상태를 마크업에서 정하기
 
@@ -50,7 +50,7 @@ setExpanded(trigger, panel, isOpen);
 
 ### 이벤트 처리와 확장성
 
-트리거마다 리스너를 따로 걸면 트리거 개수만큼 리스너가 늘어나고, 클릭할 때마다 나머지 트리거를 순회해서 닫아야 하는 구조가 된다. 대신 컨테이너 하나에 클릭 이벤트를 위임하고(`closest`로 트리거 판별), single 모드에서는 `activeTrigger` 변수 하나로 "지금 열려있는 것"만 직접 추적하도록 설계해 트리거 수와 무관하게 확장 가능하게 했다. 트리거↔패널 매핑도 매 클릭마다 `getElementById`를 다시 호출하는 대신, 초기화 시점에 `Map`(`collectEntries`)에 한 번만 저장해두고 이후에는 캐싱된 값만 참조한다.
+항목마다 클릭을 걸지 않고 컨테이너 하나에서 처리해(`closest`로 트리거 판별), 항목이 늘어도 코드를 고칠 필요가 없다. single 모드에서는 `activeTrigger` 변수 하나로 "지금 열려있는 것"만 추적한다. 트리거↔패널 매핑도 매 클릭마다 `getElementById`를 다시 호출하는 대신, 초기화 시점에 `Map`(`collectEntries`)에 한 번만 저장해두고 이후에는 캐싱된 값만 참조한다.
 
 ```js
 function collectEntries(containerEl) {

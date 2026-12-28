@@ -10,11 +10,21 @@ const titleId = useId();
 const dialogEl = ref(null);
 const titleEl = ref(null);
 let openerEl = null;
+let pressedEl = null;
 
 const emit = defineEmits(["update:modelValue"]);
 
 function close() {
   emit("update:modelValue", false);
+}
+
+// 배경에서 누르고 배경에서 뗐을 때만 닫음
+function onBackdropClick(e) {
+  if (pressedEl === e.currentTarget) close();
+}
+
+function onMousedown(e) {
+  pressedEl = e.target;
 }
 
 function onKeydown(e) {
@@ -42,6 +52,8 @@ function keepFocusInside(e) {
 watch(
   () => props.modelValue,
   async (isOpen) => {
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = isOpen ? `${scrollbarWidth}px` : "";
     document.body.style.overflow = isOpen ? "hidden" : "";
 
     if (isOpen) {
@@ -65,7 +77,7 @@ watch(
       leave-active-class="is-animating"
       leave-to-class="is-closed"
     >
-      <div v-if="modelValue" class="modal is-open" @click.self="close">
+      <div v-if="modelValue" class="modal is-open" @mousedown="onMousedown" @click.self="onBackdropClick">
         <div ref="dialogEl" class="modal__dialog" role="dialog" aria-modal="true" :aria-labelledby="titleId">
           <div class="modal__header">
             <h2 :id="titleId" ref="titleEl" class="modal__title" tabindex="-1">

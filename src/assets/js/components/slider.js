@@ -26,7 +26,7 @@ export function setupSlider(selector = ".slider") {
 
     const realCount = realSlides.length;
 
-    // 클론: start+infinite는 뒤쪽만, center+infinite는 앞뒤 양쪽, pingpong은 클론 없이 스크롤량을 클램프
+    // 클론: infinite는 앞뒤로 한 세트씩, pingpong은 클론 없이 스크롤량을 클램프
     function makeCloneSet() {
       const fragment = document.createDocumentFragment();
       realSlides.forEach((el) => {
@@ -39,18 +39,14 @@ export function setupSlider(selector = ".slider") {
       return fragment;
     }
 
-    const isCenterInfinite = loopType === "infinite" && align === "center";
-
-    if (isCenterInfinite) {
+    if (loopType === "infinite") {
       track.insertBefore(makeCloneSet(), track.firstChild);
-      track.appendChild(makeCloneSet());
-    } else if (loopType === "infinite") {
       track.appendChild(makeCloneSet());
     }
 
     const slides = Array.from(track.querySelectorAll(".slider__slide"));
-    const slideWidths = slides.map((s) => s.offsetWidth);
-    const containerWidth = sliderEl.clientWidth;
+    let slideWidths = [];
+    let containerWidth = 0;
 
     let autoPlay = null;
     let isAuto = sliderEl.dataset.autoplay === "true";
@@ -100,8 +96,7 @@ export function setupSlider(selector = ".slider") {
 
     // pingpong은 슬라이드 폭이 제각각이라 인덱스 대신 픽셀 오프셋으로 관리 (마지막 페이지 클램프용)
     let currentOffset = 0;
-    const totalRealWidth = slideWidths.reduce((sum, w) => sum + w, 0);
-    const maxOffset = Math.max(0, totalRealWidth - containerWidth);
+    let maxOffset = 0;
 
     function clampOffset(v) {
       return Math.min(Math.max(v, 0), maxOffset);
@@ -124,38 +119,21 @@ export function setupSlider(selector = ".slider") {
       if (isAnimating) return;
       const last = realCount - 1;
 
-      if (isCenterInfinite) {
-        if (currentIndex === last && dir === 1) {
-          currentIndex = 0;
-          updateDots(0);
-          setTrackPosition(realCount * 2, true, () => setTrackPosition(realCount, false));
-          return;
-        }
-        if (currentIndex === 0 && dir === -1) {
-          currentIndex = last;
-          updateDots(last);
-          setTrackPosition(realCount - 1, true, () => setTrackPosition(realCount + last, false));
-          return;
-        }
-        currentIndex += dir;
-        updateDots(currentIndex);
-        setTrackPosition(realCount + currentIndex);
-        return;
-      }
-
-      // start+infinite는 뒤쪽 복제만 있어 정방향 순환만 지원
       if (currentIndex === last && dir === 1) {
         currentIndex = 0;
         updateDots(0);
-        setTrackPosition(realCount, true, () => setTrackPosition(0, false));
+        setTrackPosition(realCount * 2, true, () => setTrackPosition(realCount, false));
         return;
       }
       if (currentIndex === 0 && dir === -1) {
+        currentIndex = last;
+        updateDots(last);
+        setTrackPosition(realCount - 1, true, () => setTrackPosition(realCount + last, false));
         return;
       }
       currentIndex += dir;
       updateDots(currentIndex);
-      setTrackPosition(currentIndex);
+      setTrackPosition(realCount + currentIndex);
     }
 
     function handleStep(dir) {
@@ -173,7 +151,7 @@ export function setupSlider(selector = ".slider") {
       if (idx < 0 || idx === currentIndex) return;
       currentIndex = idx;
       updateDots(idx);
-      setTrackPosition(isCenterInfinite ? realCount + idx : idx);
+      setTrackPosition(realCount + idx);
     }
 
     sliderEl.addEventListener("click", (e) => {
@@ -237,15 +215,29 @@ export function setupSlider(selector = ".slider") {
       slideControl.setAttribute("data-state", isAuto ? "playing" : "paused");
     }
 
-    if (loopType === "pingpong") {
-      applyOffset(0, false);
-      updateEdgeButtons();
-    } else if (isCenterInfinite) {
-      setTrackPosition(realCount, false);
-    } else {
-      setTrackPosition(0, false);
+    // 폭을 다시 재고 현재 슬라이드 위치로 맞춤
+    function updateLayout() {
+      gsap.killTweensOf(track);
+      isAnimating = false;
+
+      slideWidths = slides.map((s) => s.getBoundingClientRect().width);
+      containerWidth = sliderEl.getBoundingClientRect().width;
+
+      if (loopType === "pingpong") {
+        const totalWidth = slideWidths.reduce((sum, w) => sum + w, 0);
+        maxOffset = Math.max(0, totalWidth - containerWidth);
+        currentOffset = clampOffset(currentOffset);
+        applyOffset(currentOffset, false);
+        updateEdgeButtons();
+      } else {
+        setTrackPosition(realCount + currentIndex, false);
+      }
     }
+
+    updateLayout();
     updateDots(0);
+
+    new ResizeObserver(updateLayout).observe(sliderEl);
 
     if (isAuto) sliderPlay();
     updateControl();

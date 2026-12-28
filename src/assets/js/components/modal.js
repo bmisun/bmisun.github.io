@@ -2,9 +2,14 @@
 export function setupModal() {
   let activeModal = null;
   let latestFocus = null;
+  let pressedEl = null;
   const focusAbles =
     'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
   let focusList = [];
+
+  document.addEventListener("mousedown", (e) => {
+    pressedEl = e.target;
+  });
 
   document.addEventListener("click", (e) => {
     const openBtn = e.target.closest("[data-modal-target]");
@@ -16,7 +21,8 @@ export function setupModal() {
     if (closeBtn) {
       closeModal();
     }
-    if (activeModal && e.target === activeModal) {
+    // 배경에서 누르고 배경에서 뗐을 때만 닫음
+    if (activeModal && e.target === activeModal && pressedEl === activeModal) {
       closeModal();
     }
   });
@@ -52,6 +58,18 @@ export function setupModal() {
     }
   }
 
+  // 스크롤바가 사라진 폭만큼 여백을 넣어 화면이 옆으로 움직이지 않게 함
+  function lockScroll() {
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
+    document.body.style.overflow = "hidden";
+  }
+
+  function unlockScroll() {
+    document.body.style.paddingRight = "";
+    document.body.style.overflow = "";
+  }
+
   function openModal(el) {
     const target = document.getElementById(el.getAttribute("data-modal-target"));
     if (!target) return;
@@ -61,10 +79,11 @@ export function setupModal() {
     latestFocus = el;
 
     target.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    lockScroll();
 
     target.style.display = "flex";
 
+    gsap.killTweensOf([target, modal]);
     gsap.set(target, { opacity: 0 });
     gsap.set(modal, { opacity: 0, y: 20, scale: 0.95 });
 
@@ -94,16 +113,19 @@ export function setupModal() {
     const modal = activeModal.querySelector(".modal__dialog");
 
     activeModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    unlockScroll();
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        modalOverlay.style.display = "none";
-      },
-    });
+    gsap.killTweensOf([modalOverlay, modal]);
+    const tl = gsap.timeline();
     tl.to(modal, { opacity: 0, y: 20, scale: 0.95, duration: 0.2, ease: "power1.in" }).to(
       modalOverlay,
-      { opacity: 0, duration: 0.2 },
+      {
+        opacity: 0,
+        duration: 0.2,
+        onComplete: () => {
+          modalOverlay.style.display = "none";
+        },
+      },
       "-=0.1"
     );
 

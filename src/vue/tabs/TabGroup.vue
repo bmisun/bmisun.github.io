@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, onMounted, onUnmounted } from "vue";
 import gsap from "gsap";
 
 const props = defineProps({
@@ -10,6 +10,7 @@ const props = defineProps({
 
 const emit = defineEmits(["update:selected"]);
 
+const listEl = ref(null);
 const tabEls = ref([]);
 const indicatorEl = ref(null);
 
@@ -20,16 +21,32 @@ function getPosition() {
   return { x: tabEl.offsetLeft, width: tabEl.offsetWidth };
 }
 
+// 탭이 한 줄에 다 들어가지 않을 때, 선택된 탭이 가운데 오도록 목록을 넘김
+function scrollToSelected(behavior) {
+  const { x, width } = getPosition();
+  const left = x - (listEl.value.clientWidth - width) / 2;
+  listEl.value.scrollTo({ left, behavior });
+}
+
+// 처음과 목록 폭이 바뀔 때 실행됨
+const resizeObserver = new ResizeObserver(() => scrollToSelected("auto"));
+
 // 처음에는 움직임 없이 바로 배치
 onMounted(() => {
   gsap.set(indicatorEl.value, getPosition());
+  resizeObserver.observe(listEl.value);
 });
 
-// 선택값이 바뀌면 밑줄 이동
+onUnmounted(() => {
+  resizeObserver.disconnect();
+});
+
+// 선택값이 바뀌면 밑줄과 목록 이동
 watch(
   () => props.selected,
   () => {
     gsap.to(indicatorEl.value, { ...getPosition(), duration: 0.3, ease: "power2.out" });
+    scrollToSelected("smooth");
   }
 );
 
@@ -44,7 +61,7 @@ function moveTo(index) {
 <template>
   <!-- data-vue: main.js의 setupTabs() 대상에서 빼는 표시 (두 번 동작 방지) -->
   <div class="tabs" data-vue>
-    <div class="tabs__list" role="tablist" :aria-label="label">
+    <div ref="listEl" class="tabs__list" role="tablist" :aria-label="label">
       <button
         v-for="(tab, index) in tabs"
         :key="tab.id"

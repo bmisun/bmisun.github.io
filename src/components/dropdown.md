@@ -12,7 +12,7 @@ layout: layouts/components.njk
 ### 구현 과제
 
 1. 클릭으로 열고 닫기, 바깥 클릭 시 자동 닫힘
-2. 옵션 클릭이나 Enter로 확정, ESC로 취소(열기 전 선택 상태로 복원)
+2. 옵션 클릭이나 Enter로 확정, ESC·Tab·바깥 클릭으로 취소(열기 전 선택 상태로 복원)
 3. 트리거 라벨에 선택값 반영
 
 ## 구현 과정
@@ -25,7 +25,7 @@ layout: layouts/components.njk
 
 ### 확정과 취소를 분리한 상태 구조
 
-확정(옵션 클릭, Enter)과 취소(ESC, 바깥 클릭)는 서로 다른 동작이므로 명확히 구분했다. `openedWithIndex`(열었을 때의 원래 선택, 선택이 없었으면 `-1`)를 기억해두고, `dropdownClose(el, { commit })`의 `commit` 플래그로 "확정 시엔 지금 상태 유지, 취소 시엔 원래 선택으로 복원"을 나눈다. 이 되돌리기 로직은 `dropdownClose` 자체의 책임으로 둬서, ESC뿐 아니라 배경 클릭이나 다른 트리거 클릭으로 닫히는 모든 경로에 일관되게 적용되도록 했다.
+확정(옵션 클릭, Enter)과 취소(ESC, Tab, 바깥 클릭)는 서로 다른 동작이므로 명확히 구분했다. `openedWithIndex`(열었을 때의 원래 선택, 선택이 없었으면 `-1`)를 기억해두고, `dropdownClose(el, { commit })`의 `commit` 플래그로 "확정 시엔 지금 상태 유지, 취소 시엔 원래 선택으로 복원"을 나눈다. 이 되돌리기 로직은 `dropdownClose` 자체의 책임으로 둬서, ESC뿐 아니라 Tab, 배경 클릭, 다른 트리거 클릭으로 닫히는 모든 경로에 일관되게 적용되도록 했다.
 
 ```js
 if (items) {
@@ -34,13 +34,9 @@ if (items) {
 }
 
 if (current && current !== trigger) {
-  dropdownClose(current); // 바깥이나 다른 트리거를 누르면 취소
+  dropdownClose(current, { returnFocus: false }); // 바깥이나 다른 트리거를 누르면 취소
 }
 ```
-
-### 역할 분리
-
-`getListItems`가 `target`과 `items`를 함께 반환하다 보니 이름이 하는 일과 맞지 않아, `getList`/`getListItems` 두 함수로 역할을 나눴다. `selectItem`과 목록 순회 로직에서 "형제 끄고 자신 켜기"가 중복되던 부분도 하나가 다른 하나를 재사용하도록 정리했다.
 
 ## 결과
 

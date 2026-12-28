@@ -27,7 +27,16 @@ export function setupTabs(selector = ".tabs") {
       });
     }
 
+    // 탭이 한 줄에 다 들어가지 않을 때, 선택된 탭이 가운데 오도록 목록을 넘김
+    function scrollToTab(tab, behavior) {
+      const left = tab.offsetLeft - (tabList.clientWidth - tab.offsetWidth) / 2;
+      tabList.scrollTo({ left, behavior });
+    }
+
     gsap.set(indicator, { x: activeTab.offsetLeft, width: activeTab.offsetWidth });
+
+    // 처음과 목록 폭이 바뀔 때 실행됨
+    new ResizeObserver(() => scrollToTab(activeTab, "auto")).observe(tabList);
 
     tabEl.addEventListener("click", (e) => {
       const tab = e.target.closest(".tabs__tab");
@@ -40,6 +49,7 @@ export function setupTabs(selector = ".tabs") {
         activePanel = panels.get(activeTab);
         activePanel.hidden = false;
         moveIndicator(tab);
+        scrollToTab(tab, "smooth");
       }
     });
 

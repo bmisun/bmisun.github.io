@@ -59,9 +59,10 @@ portfolio-site/
     │   │   └── design.scss             # 디자인 작업 페이지 전용 (카드 그리드, 썸네일)
     │   ├── css/                # ↑ scss를 컴파일한 결과물 base/component/style/demo-components.css (자동 생성, 직접 수정 금지)
     │   ├── js/
+    │   │   ├── vendor/         # 외부 라이브러리 파일 (GSAP 3.12.5, ScrollTrigger)
     │   │   ├── main.js         # 컴포넌트 초기화, 히어로 인트로, 스크롤 등장, 목차(TOC), 다크모드 토글, 헤더 높이 보정
     │   │   └── components/     # 컴포넌트 6개 모듈 (setupAccordion*, setupTabs, setupModal, setupDropdown, setupSlider, setupFormValidation)
-    │   └── images/            # 파비콘, design/(디자인 작업 이미지, 2021 이력서 PDF에서 잘라냄)
+    │   └── images/            # 파비콘, design/(디자인 작업 이미지)
     ├── vue/                  # Vue 버전 원본. 폴더마다 컴포넌트, App.vue(사용 예시), main.js(시작 파일)
     │   ├── tabs/             # 탭 (TabGroup.vue)
     │   └── modal/            # 모달 (ModalDialog.vue)
@@ -86,8 +87,3 @@ portfolio-site/
 ## 배포
 
 GitHub Pages로 배포합니다. `main` 브랜치에 푸시하면 GitHub Actions가 자동으로 빌드해 배포합니다.
-
-## 이후 계획
-
-- 미니프로젝트(관리자 대시보드)는 사이트 마무리 후 케이스 스터디 목록(`/case-studies/`)에 추가 예정
-- 컴포넌트에 실제 스크린샷/데모 GIF 추가

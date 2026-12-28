@@ -1,10 +1,10 @@
 // 폼 검증
-export function setupFormValidation(formSelector, fieldRules = {}) {
+export function setupFormValidation(formSelector, fieldRules = {}, { completeMessage } = {}) {
   const form = document.querySelector(formSelector);
   if (!form) return;
+  const resultEl = form.querySelector(".form__result");
 
-  function setupFieldValidation({ input, errorEl, validate, errorMessage, successMessage, rect, perimeterRef }) {
-    let isValid = null;
+  function setupFieldValidation({ input, errorEl, isReady, validate, errorMessage, successMessage, rect, perimeterRef }) {
     let hasBeenValidated = false;
 
     function inputCheck(v) {
@@ -29,42 +29,45 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
       }
     }
 
-    input.addEventListener("blur", () => {
-      isValid = validate(input);
-      hasBeenValidated = true;
-      inputCheck(isValid);
-    });
-
-    input.addEventListener("input", () => {
-      if (hasBeenValidated) {
-        isValid = validate(input);
-        inputCheck(isValid);
-      }
-    });
-
-    function forceValidate() {
-      isValid = validate(input);
-      hasBeenValidated = true;
-      inputCheck(isValid);
-      return isValid;
-    }
-
-    // 비교 대상 필드가 바뀌었을 때, 이미 검증한 필드만 다시 검증
-    function revalidate() {
-      if (!hasBeenValidated) return;
-      isValid = validate(input);
-      inputCheck(isValid);
-    }
-
-    function reset() {
-      isValid = null;
-      hasBeenValidated = false;
+    function clearCheck() {
       input.removeAttribute("aria-invalid");
       errorEl.innerText = "";
       errorEl.classList.remove("form__error--success", "form__error--fail");
       gsap.killTweensOf(rect);
       rect.style.strokeDashoffset = perimeterRef.value;
     }
+
+    function forceValidate() {
+      hasBeenValidated = true;
+
+      // 검증할 준비가 안 된 필드는 표시 없이 미통과로 처리
+      if (!isReady()) {
+        clearCheck();
+        return false;
+      }
+
+      const isValid = validate(input);
+      inputCheck(isValid);
+      return isValid;
+    }
+
+    // 이미 검증한 필드만 다시 검증
+    function revalidate() {
+      if (hasBeenValidated) forceValidate();
+    }
+
+    function reset() {
+      hasBeenValidated = false;
+      clearCheck();
+    }
+
+    input.addEventListener("blur", () => {
+      // 아직 쓰지 않은 칸은 제출할 때만 검증
+      if (!hasBeenValidated && input.value === "") return;
+      forceValidate();
+    });
+
+    input.addEventListener("input", revalidate);
 
     return { forceValidate, revalidate, reset, input };
   }
@@ -115,6 +118,7 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
   const validators = [];
   const borderEntries = [];
   const defaultRule = {
+    isReady: () => true,
     validate: (input) => input.checkValidity(),
     errorMessage: "입력값을 확인해주세요.",
     successMessage: "입력값이 확인되었습니다.",
@@ -157,6 +161,15 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
 
   form.addEventListener("reset", () => validators.forEach((v) => v.reset()));
 
+  // 다시 입력하거나 취소하면 완료 문구를 지움
+  if (resultEl) {
+    ["input", "focusin", "reset"].forEach((type) => {
+      form.addEventListener(type, () => {
+        resultEl.innerText = "";
+      });
+    });
+  }
+
   form.addEventListener("submit", (e) => {
     const results = validators.map((v) => v.forceValidate());
     const failIndex = results.indexOf(false);
@@ -164,6 +177,14 @@ export function setupFormValidation(formSelector, fieldRules = {}) {
     if (failIndex !== -1) {
       validators[failIndex].input.focus();
       e.preventDefault();
+      return;
+    }
+
+    // 완료 문구가 있으면 전송하지 않고 문구만 표시
+    if (completeMessage && resultEl) {
+      e.preventDefault();
+      form.reset();
+      resultEl.innerText = completeMessage;
     }
   });
 }

@@ -20,7 +20,7 @@ layout: layouts/components.njk
 
 ### 상태 추적과 이벤트 처리
 
-탭마다 리스너를 따로 걸고 클릭할 때마다 전체를 순회하며 선택을 해제하는 구조는, 탭 개수가 늘어날수록 리스너 수와 순회 비용이 함께 늘어난다는 한계가 있다. 대신 `activeTab`/`activePanel` 두 변수로 "지금 선택된 것"을 직접 추적하는 방식을 택해, 전환 시 이 둘만 갱신하면 되게 했다. 아래는 핵심만 줄인 코드다.
+탭마다 클릭을 걸지 않고 탭 그룹의 루트 요소(`tabEl`) 하나에서 처리해, 탭이 늘어도 코드를 고칠 필요가 없다. 지금 선택된 탭과 패널은 `activeTab`/`activePanel` 두 변수로 추적하고, 전환할 때 이 둘만 갱신한다. 아래는 핵심만 줄인 코드다.
 
 ```js
 tabEl.addEventListener('click', (e) => {
@@ -35,7 +35,7 @@ tabEl.addEventListener('click', (e) => {
 });
 ```
 
-클릭 이벤트는 탭마다 걸지 않고 탭 그룹의 루트 요소(`tabEl`) 하나에 위임했다(`closest('.tabs__tab')`로 판별해, 아이콘 등 자식 요소를 클릭해도 탭을 정확히 찾도록). 탭→패널 관계는 `Map`(`panels`)으로 캐싱해 매번 `getElementById`를 다시 호출하지 않게 했다.
+클릭한 위치에서 `closest('.tabs__tab')`로 탭을 찾으므로, 아이콘 등 자식 요소를 클릭해도 탭을 정확히 찾는다. 탭→패널 관계는 `Map`(`panels`)으로 캐싱해 매번 `getElementById`를 다시 호출하지 않게 했다.
 
 ### 다중 인스턴스 대응
 
@@ -57,29 +57,16 @@ function moveIndicator(tab) {
 }
 ```
 
-### 재사용 가능한 구조로 확장
+### 탭이 많을 때
 
-미니프로젝트에서는 탭을 "패널 전환"(검색 결과: 전체/공지/임직원)뿐 아니라 "카테고리 필터"(공지 목록: 전체/부서공지/행사안내 → 아코디언 목록 필터링)에도 써야 했다. 탭 자체의 선택 로직(`selectTab`)과 "선택됐을 때 무엇을 할지"를 분리해, `setupTab(tabEl, onSelect)`가 콜백을 받는 구조로 정리했다. 이 사이트의 라이브 데모는 패널 전환만 쓰는 위 구현이고, 아래 콜백 구조는 미니프로젝트 쪽 구현을 기준으로 한 설명이다.
+탭이 한 줄에 다 들어가지 않으면 줄을 바꾸지 않고 목록을 옆으로 넘긴다. 탭을 선택하거나 목록 폭이 바뀌면 선택된 탭이 가운데 오도록 목록이 이동한다.
 
 ```js
-function selectTab(tab) {
-  if (tab === activeTab) return;
-  activeTab = tab;
-  onSelect(tab); // 패널을 바꿀지, 목록을 필터링할지는 호출하는 쪽이 결정
-}
-
-export function setupTabs(selector) {
-  document.querySelectorAll(selector).forEach(tabEl => {
-    if (tabEl.dataset.tabMode === 'filter') {
-      setupTab(tabEl, (tab) => { /* 카테고리에 맞게 아코디언 항목 hidden 토글 */ });
-    } else {
-      setupTab(tabEl, (tab) => { /* 패널 hidden 전환 */ });
-    }
-  });
+function scrollToTab(tab, behavior) {
+  const left = tab.offsetLeft - (tabList.clientWidth - tab.offsetWidth) / 2;
+  tabList.scrollTo({ left, behavior });
 }
 ```
-
-`data-tab-mode` 속성으로 같은 탭 컴포넌트를 마크업 레벨에서 두 가지 용도로 구분해 쓸 수 있게 됐다. 처음에는 패널 전환만 만들었고, 카테고리 필터로도 쓸 일이 생겼을 때 콜백을 받도록 바꿨다.
 
 ## Vue로 옮기기
 
@@ -123,5 +110,4 @@ watch(() => props.selected, () => {
 ## 결과
 
 - 탭 개수와 상관없이 이전 탭과 새 탭만 갱신
-- 미니프로젝트에서는 같은 탭을 패널 전환과 카테고리 필터에 함께 사용
 - Vue 버전에서도 같은 마크업 구조와 SCSS를 사용

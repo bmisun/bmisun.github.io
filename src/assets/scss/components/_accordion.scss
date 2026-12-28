@@ -76,8 +76,6 @@
 
     &-inner {
       overflow: hidden;
-      // min-height:0 필요: grid item 기본값(auto)이 0fr 접힘을 막아 내용이 잘려 보임
-      min-height: 0;
 
       // 하단 여백은 마지막 자식에 줌 (panel-inner의 padding은 접혀도 남기 때문)
       & > *:last-child {

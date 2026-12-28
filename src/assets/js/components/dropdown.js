@@ -13,7 +13,7 @@ export function setupDropdown() {
     }
 
     if (current && current !== trigger) {
-      dropdownClose(current);
+      dropdownClose(current, { returnFocus: false });
     }
 
     if (trigger) {
@@ -32,6 +32,9 @@ export function setupDropdown() {
     if (e.key === "Escape") {
       e.preventDefault();
       dropdownClose(current);
+    }
+    if (e.key === "Tab") {
+      dropdownClose(current, { returnFocus: false });
     }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -79,6 +82,7 @@ export function setupDropdown() {
     current = el;
     target.style.display = "block";
 
+    gsap.killTweensOf(target);
     gsap.set(target, { opacity: 0, y: -8 });
     gsap.set(items, { opacity: 0, y: -4 });
     const tl = gsap.timeline();
@@ -98,7 +102,7 @@ export function setupDropdown() {
     items[Math.max(openedWithIndex, 0)].focus();
   }
 
-  function dropdownClose(el, { commit = false } = {}) {
+  function dropdownClose(el, { commit = false, returnFocus = true } = {}) {
     const target = getList(el);
     const items = getListItems(target);
 
@@ -126,6 +130,6 @@ export function setupDropdown() {
     el.setAttribute("aria-expanded", "false");
     target.setAttribute("aria-hidden", "true");
     current = null;
-    el.focus();
+    if (returnFocus) el.focus();
   }
 }

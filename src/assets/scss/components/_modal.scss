@@ -7,8 +7,8 @@
   // z-index 명시 필요: auto면 DOM 순서에 따라 sticky 목차 등에 가려질 수 있음
   z-index: var(--z-overlay);
   display: none;
-  justify-content: center;
-  align-items: center;
+  padding-block: var(--space-4);
+  overflow-y: auto; // 대화상자가 화면보다 길면 스크롤
   background: rgba(0, 0, 0, 0.55);
 
   *:focus-visible {
@@ -17,6 +17,7 @@
 
   &__dialog {
     width: min(90vw, 440px);
+    margin: auto; // 가운데 정렬. 화면보다 길면 위쪽부터 보임
     padding: var(--space-6);
     background: var(--color-bg-elevated);
     border-radius: var(--radius-lg);
@@ -134,6 +135,7 @@
     position: static;
     z-index: auto; // flex 자식이면 position: static이어도 z-index가 적용되어 헤더를 덮으므로 되돌림
     display: flex;
+    padding-block: 0;
     background: none;
   }
 }

@@ -323,7 +323,7 @@
   }
 
   // 카드는 <a>가 아님: 미리보기에 버튼/인풋이 있어 <a> 안에 넣으면 유효하지 않음
-  // 제목 링크의 ::after로 카드 전체를 덮음 (stretched-link)
+  // 제목 링크의 ::after로 카드 전체를 덮음
   &-card {
     position: relative;
     display: flex;
@@ -402,7 +402,7 @@
 }
 
 // ---------- 상세 페이지 공통 (content-view) ----------
-// case-study.njk / components.njk 공통 뼈대. 한쪽만 고치는 사고를 막으려고 하나로 합침
+// case-study.njk / components.njk 공통 뼈대
 .content-view {
   &__back {
     margin: 0 0 var(--space-6);
