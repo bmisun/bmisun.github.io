@@ -82,10 +82,13 @@
     pointer-events: none;
 
     & rect {
+      width: calc(100% - 2px);
+      height: calc(100% - 2px);
       fill: none;
       stroke-width: 2;
-      stroke-dasharray: 280;
-      stroke-dashoffset: 280;
+      stroke-linecap: square;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
     }
   }
 

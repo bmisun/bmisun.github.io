@@ -1,6 +1,8 @@
 ---
 title: 아코디언
 summary: grid-template-rows 트랜지션, single/multiple 오픈 모드, 이벤트 위임/Map 캐싱
+tags: [Vue]
+vueDemo: accordion
 layout: layouts/components.njk
 ---
 
@@ -72,8 +74,29 @@ single 모드의 토글 로직은 "지금 클릭한 트리거가 이미 열려�
 
 이벤트 위임 → `Map` 캐싱 → `setup*` 함수로 인스턴스를 격리하는 이 패턴은 이후 컴포넌트의 출발점이 됐다. 탭은 세 가지를 모두 이어받았고, 슬라이더는 이벤트 위임과 인스턴스 격리를, 드롭다운은 이벤트 위임을 가져다 썼다.
 
+## Vue로 옮기기
+
+같은 아코디언을 Vue 3 컴포넌트로 다시 만들었다. BEM 클래스와 SCSS는 그대로 쓰고, 여닫는 움직임도 기존 CSS가 맡는다. 바닐라에서는 바뀐 요소를 직접 찾아 고쳐야 하지만, Vue는 값이 바뀌면 화면을 맞춰 주므로 무엇이 열려 있는지만 관리하면 된다.
+
+### 열린 항목을 배열로 관리하기
+
+바닐라 버전은 클릭한 패널의 클래스를 직접 바꾸고, 하나만 여는 방식에서는 이전에 열린 항목을 찾아 닫는다. Vue 버전은 열린 항목의 id를 배열(`open`)에 담아 두고, 배열에 없는 항목에만 `is-collapsed`를 붙인다.
+
+```js
+if (props.open.includes(id)) {
+  emit("update:open", props.open.filter((openId) => openId !== id));
+} else if (props.type === "single") {
+  emit("update:open", [id]);
+} else {
+  emit("update:open", [...props.open, id]);
+}
+```
+
+하나만 여는 방식은 배열을 새로 만들고, 여러 개 여는 방식은 기존 배열에 더한다. 이전 항목을 닫는 코드가 따로 없어도 배열에서 빠진 항목은 저절로 접힌다.
+
 ## 결과
 
 - 하나만 열리는 방식과 여러 개 열리는 방식을 모두 지원
 - 내용 길이가 바뀌어도 높이를 다시 계산하지 않음
+- Vue 버전은 컴포넌트 하나로 두 방식을 모두 지원
 - 남은 과제: `main.js`를 불러오지 못하면 접힌 항목을 열 수 없음

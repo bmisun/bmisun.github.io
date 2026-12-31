@@ -56,7 +56,8 @@
   }
 }
 
-.component-demo--dropdown {
+.component-demo--dropdown,
+.component-demo__dropdowns {
   display: flex;
   gap: var(--space-4);
   flex-wrap: wrap;

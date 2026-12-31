@@ -1,8 +1,9 @@
 ---
 title: 슬라이더 / 캐러셀
 summary: 좌측정렬 무한루프/페이지 단위 핑퐁/중앙정렬 무한루프 3가지 타입, 클론 기반 무한 루프, 자동재생+hover 일시정지
-tags: [GSAP]
+tags: [GSAP, Vue]
 layout: layouts/components.njk
+vueDemo: slider
 ---
 
 ## 의도
@@ -79,9 +80,45 @@ autoPlay = setInterval(() => {
 
 `setupSliderInstance(sliderEl)` 함수로 전체 로직을 감싸, 슬라이더마다 독립된 상태(현재 인덱스/오프셋, `autoPlay` 타이머, 클론 여부)를 클로저로 갖게 했다. dot 컨테이너가 없는 인스턴스(페이지 단위 타입)에서도 에러 없이 동작하도록, dot 생성은 `if (dotContainer)`로 가드하고 `dots`는 컨테이너가 없으면 빈 배열이 되게 했다. 그러면 `updateDots` 같은 후속 코드는 따로 분기하지 않아도 아무 일도 하지 않는다. 같은 함수가 "dot이 있는 타입"과 "없는 타입"을 모두 처리해야 했기 때문이다.
 
+## Vue로 옮기기
+
+같은 슬라이더를 Vue 3 컴포넌트로 다시 만들었다. BEM 클래스와 SCSS는 그대로 쓰고, 이동 방식에 따라 컴포넌트를 둘로 나눴다. 무한루프(`SlideGroup`)는 슬라이드 순번으로, 화면 단위 이동(`SlidePager`)은 옮긴 거리로 위치를 관리한다.
+
+### 복제본을 데이터로 만들기
+
+바닐라 버전은 슬라이드 요소를 복제해 앞뒤에 붙인다. Vue 버전은 슬라이드 목록을 세 번 이어 붙인 배열을 만들고 그대로 그린다. 이동이 끝나면 항상 원본 위치로 맞추므로, 처음과 끝을 넘어가는 경우를 따로 나누지 않는다.
+
+```js
+function moveTo(next) {
+  if (isAnimating || next === currentIndex.value) return;
+  isAnimating = true;
+  currentIndex.value = (next + count) % count;
+
+  gsap.to(trackEl.value, {
+    x: -getOffset(count + next),
+    duration: 0.4,
+    ease: "power2.inOut",
+    onComplete: resetPosition,
+  });
+}
+```
+
+### 자동재생을 함께 쓰기
+
+두 컴포넌트에 똑같이 필요한 자동재생은 컴포저블 `useAutoplay`로 분리했다. 재생 여부(`isAuto`)와 마우스가 올라가 있는지(`isHover`)만 바꾸면, `watchEffect`가 두 값을 보고 타이머를 켜거나 끈다.
+
+```js
+watchEffect((onCleanup) => {
+  if (!isAuto.value || isHover.value) return;
+  const timer = setInterval(next, props.interval);
+  onCleanup(() => clearInterval(timer));
+});
+```
+
 ## 결과
 
 - `data-align`과 `data-loop` 조합으로 세 가지 타입을 지원
 - 처음과 마지막 사이를 어느 방향으로 넘어가도 되감기거나 빈 공간이 보이지 않음
 - 창 크기가 바뀌면 폭을 다시 재고 위치를 맞춤
+- Vue 버전은 이동 방식별로 컴포넌트를 나누고 자동재생 코드는 함께 사용
 - 남은 과제: 스와이프, 화면 폭에 따른 슬라이드 개수 조정

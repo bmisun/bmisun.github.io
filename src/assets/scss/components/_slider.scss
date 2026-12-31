@@ -6,7 +6,8 @@
     @extend %focus-ring;
   }
 
-  button {
+  // :where()로 우선순위를 낮춰 아래 .slider__btn의 배경을 덮지 않게 함
+  :where(button) {
     border: none;
     background: none;
     padding: 0;
@@ -66,10 +67,21 @@
     background: rgba(0, 0, 0, 0.35);
     color: #fff;
     border-radius: 50%;
-    font-size: 1rem;
 
-    &--control[data-state="playing"]:before { content: "⏸"; font-size: 0.8rem; }
-    &--control[data-state="paused"]:before { content: "▶"; font-size: 0.8rem; }
+    // 아이콘: 글꼴에 따라 위치가 달라지지 않도록 글자 대신 도형으로 그림
+    &::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: currentColor;
+    }
+
+    &--prev::before { clip-path: polygon(64% 14%, 74% 24%, 48% 50%, 74% 76%, 64% 86%, 28% 50%); }
+    &--next::before { clip-path: polygon(36% 14%, 72% 50%, 36% 86%, 26% 76%, 52% 50%, 26% 24%); }
+    &--control[data-state="playing"]::before {
+      clip-path: polygon(20% 14%, 42% 14%, 42% 86%, 20% 86%, 20% 14%, 58% 14%, 80% 14%, 80% 86%, 58% 86%, 58% 14%);
+    }
+    &--control[data-state="paused"]::before { clip-path: polygon(26% 12%, 86% 50%, 26% 88%); }
   }
 
   &__dots {
@@ -78,6 +90,8 @@
     bottom: var(--space-2);
     transform: translateX(-50%);
     display: flex;
+    align-items: center;
+    height: 28px; // 버튼과 같은 높이로 두고 가운데 정렬
     gap: var(--space-1);
 
     & button {

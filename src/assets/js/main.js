@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupTabs(".tabs:not([data-vue])"); // Vue 탭은 자체적으로 동작하므로 제외
   setupModal();
   setupDropdown();
-  setupSlider();
+  setupSlider(".slider:not([data-vue])"); // Vue 슬라이더는 자체적으로 동작하므로 제외
   setupFormValidation("#signup-form", getSignupRules(), { completeMessage: FORM_COMPLETE_MESSAGE });
   setupFormValidation("#signup-form-modal", getSignupRules("-modal"), {
     completeMessage: FORM_COMPLETE_MESSAGE,

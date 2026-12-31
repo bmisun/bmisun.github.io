@@ -4,6 +4,12 @@
 .dropdown {
   position: relative;
   display: inline-block;
+  z-index: 0;
+
+  // 열린 드롭다운의 목록이 아래에 있는 다른 드롭다운에 가려지지 않게 올림
+  &:has([aria-expanded="true"]) {
+    z-index: 1;
+  }
 
   *:focus-visible {
     @extend %focus-ring;
@@ -12,8 +18,11 @@
   }
 
   &__trigger {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    transition: var(--transition-theme), transform 0.15s ease, border-radius 0.15s ease;
+    z-index: 2; // 목록이 버튼 뒤에서 내려오도록 목록보다 위
 
     &[aria-expanded="true"] {
       border-bottom-left-radius: 0;
@@ -47,6 +56,10 @@
     box-shadow: var(--shadow-sm);
     list-style: none;
     z-index: 1;
+
+    &.is-open {
+      display: block;
+    }
   }
 
   &__item {

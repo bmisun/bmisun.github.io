@@ -5,7 +5,7 @@ module.exports = [
     slug: "accordion",
     title: "아코디언",
     summary: "grid-template-rows 트랜지션, single/multiple 오픈 모드, 이벤트 위임/Map 캐싱",
-    tags: [],
+    tags: ["Vue"],
   },
   {
     slug: "tabs",
@@ -23,18 +23,18 @@ module.exports = [
     slug: "dropdown",
     title: "드롭다운",
     summary: "커밋/취소 구조, 선택값 라벨 반영, ESC/바깥 클릭 닫기",
-    tags: ["GSAP"],
+    tags: ["GSAP", "Vue"],
   },
   {
     slug: "form-validation",
     title: "폼 검증",
     summary: "HTML5 내장 검증 + 커스텀 규칙 하이브리드, 필드 자동 수집, 크로스필드 검증",
-    tags: ["폼"],
+    tags: ["폼", "Vue"],
   },
   {
     slug: "slider",
     title: "슬라이더 / 캐러셀",
     summary: "좌측정렬 무한루프/페이지 단위 핑퐁/중앙정렬 무한루프 3가지 타입, 클론 기반 무한 루프, 자동재생+hover 일시정지",
-    tags: ["GSAP"],
+    tags: ["GSAP", "Vue"],
   },
 ];

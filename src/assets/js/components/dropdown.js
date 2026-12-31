@@ -4,8 +4,9 @@ export function setupDropdown() {
   let openedWithIndex = null;
 
   document.addEventListener("click", (e) => {
-    const trigger = e.target.closest('[aria-haspopup="listbox"]');
-    const items = e.target.closest(".dropdown__item");
+    // Vue 드롭다운(data-vue)은 자체적으로 동작하므로 제외
+    const trigger = e.target.closest('.dropdown:not([data-vue]) [aria-haspopup="listbox"]');
+    const items = e.target.closest(".dropdown:not([data-vue]) .dropdown__item");
 
     if (items) {
       selectItem(items);

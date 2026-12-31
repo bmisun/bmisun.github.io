@@ -16,8 +16,8 @@ npm run dev
 `src/assets/css/*.css`는 자동 생성 파일이라 직접 수정하면 다음 빌드 때 덮어써집니다. 스타일을
 고치려면 항상 `.scss` 쪽을 수정하세요.
 
-탭과 모달의 Vue 버전은 `src/vue/`가 원본이고, Vite가 `src/assets/js/vue/`로 빌드합니다(자동 생성,
-직접 수정 금지). 탭·모달 페이지처럼 front matter에 `vueDemo`가 있는 페이지에서만 불러옵니다.
+컴포넌트 6개의 Vue 버전은 `src/vue/`가 원본이고, Vite가 `src/assets/js/vue/`로 빌드합니다(자동 생성,
+직접 수정 금지). 이 페이지들처럼 front matter에 `vueDemo`가 있는 페이지에서만 불러옵니다.
 
 ## 폴더 구조
 
@@ -64,8 +64,12 @@ portfolio-site/
     │   │   └── components/     # 컴포넌트 6개 모듈 (setupAccordion*, setupTabs, setupModal, setupDropdown, setupSlider, setupFormValidation)
     │   └── images/            # 파비콘, design/(디자인 작업 이미지)
     ├── vue/                  # Vue 버전 원본. 폴더마다 컴포넌트, App.vue(사용 예시), main.js(시작 파일)
+    │   ├── accordion/        # 아코디언 (AccordionGroup.vue)
+    │   ├── dropdown/         # 드롭다운 (DropdownSelect.vue)
+    │   ├── form-validation/  # 폼 검증 (FormInput.vue)
     │   ├── tabs/             # 탭 (TabGroup.vue)
-    │   └── modal/            # 모달 (ModalDialog.vue)
+    │   ├── modal/            # 모달 (ModalDialog.vue)
+    │   └── slider/           # 슬라이더 (SlideGroup.vue, SlidePager.vue, useAutoplay.js)
     ├── components/          # 컴포넌트 원고 (마크다운, components.njk 레이아웃 사용)
     │   │                       # 디렉터리 데이터 파일(components.11tydata.js)로 URL을
     │   │                       # /components/<slug>/ 로 통일한다.
